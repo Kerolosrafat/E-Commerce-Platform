@@ -1,0 +1,248 @@
+@model Bookito.Web.ViewModels.WishlistViewModel
+@{
+    ViewData["Title"] = "Saved Books & Reading Horizon";
+}
+
+<div class="container my-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Vault</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Saved Folios</li>
+        </ol>
+    </nav>
+
+    <!-- Header & Action Summary -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+        <div>
+            <div class="text-uppercase fw-bold text-secondary small letter-spacing-2">Patron Sanctuary</div>
+            <h1 class="display-6 fw-bold font-serif mb-1" style="color: var(--color-primary);">Saved Books &amp; Reading Horizon</h1>
+            <p class="text-muted small mb-0">Your personal folio ledger, curated wishlist, and literary genre radar.</p>
+        </div>
+
+        @if (Model.Wishlist.Items.Any())
+        {
+            <div class="d-flex gap-2">
+                <form asp-action="MoveAllToCart" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-primary btn-sm">
+                        <i class="bi bi-bag-plus me-1"></i> Move All in Stock to Bag
+                    </button>
+                </form>
+                <form asp-action="Clear" method="post" class="d-inline" onsubmit="return confirm('Clear all saved folios from your sanctum?');">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                        <i class="bi bi-trash3 me-1"></i> Clear Sanctum
+                    </button>
+                </form>
+            </div>
+        }
+    </div>
+
+    <!-- Metrics Cards Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-4">
+            <div class="card border-0 shadow-sm p-3 bg-white" style="border-radius: var(--radius-md);">
+                <div class="small text-muted text-uppercase fw-bold">Saved Folios</div>
+                <div class="fs-3 fw-bold font-serif text-primary">@Model.Wishlist.TotalItems</div>
+                <div class="small text-muted">Awaiting acquisition</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4">
+            <div class="card border-0 shadow-sm p-3 bg-white" style="border-radius: var(--radius-md);">
+                <div class="small text-muted text-uppercase fw-bold">Estimated Ledger Value</div>
+                <div class="fs-3 fw-bold font-serif text-primary">&pound;@Model.Wishlist.TotalValue.ToString("F2")</div>
+                <div class="small text-muted">Across all editions</div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="card border-0 shadow-sm p-3 bg-white" style="border-radius: var(--radius-md);">
+                <div class="small text-muted text-uppercase fw-bold">Archive Availability</div>
+                <div class="fs-3 fw-bold font-serif text-success">@Model.Wishlist.InStockCount / @Model.Wishlist.TotalItems</div>
+                <div class="small text-muted">Ready for immediate archival dispatch</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reading Horizon Radar / Breakdown (PDF Page 13) -->
+    @if (Model.Wishlist.Items.Any() && Model.Wishlist.ReadingHorizon.Genres.Any())
+    {
+        <div class="reading-horizon-box mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h5 class="font-serif mb-0" style="color: var(--color-primary);">
+                    <i class="bi bi-compass me-2 text-secondary"></i> Reading Horizon Breakdown
+                </h5>
+                <span class="badge bg-secondary text-white rounded-pill px-3 py-1">
+                    Primary Focus: @Model.Wishlist.ReadingHorizon.PrimaryFocus
+                </span>
+            </div>
+            <p class="small text-muted mb-3">@Model.Wishlist.ReadingHorizon.SummaryText</p>
+
+            <!-- Multi-colored segment bar -->
+            <div class="horizon-progress mb-3">
+                @{
+                    var colors = new[] { "var(--color-primary)", "var(--color-secondary)", "var(--color-gold)", "#233d2a", "#3b1d1d", "#37474f" };
+                    int colorIdx = 0;
+                }
+                @foreach (var genre in Model.Wishlist.ReadingHorizon.Genres)
+                {
+                    var segColor = colors[colorIdx % colors.Length];
+                    colorIdx++;
+                    <div class="horizon-segment" style="width: @(genre.Percentage)%; background-color: @segColor;"
+                         title="@genre.GenreName: @(genre.Percentage)%"></div>
+                }
+            </div>
+
+            <!-- Legend Pills -->
+            <div class="d-flex flex-wrap gap-3 small">
+                @{ colorIdx = 0; }
+                @foreach (var genre in Model.Wishlist.ReadingHorizon.Genres)
+                {
+                    var segColor = colors[colorIdx % colors.Length];
+                    colorIdx++;
+                    <div class="d-flex align-items-center gap-2">
+                        <span style="width: 10px; height: 10px; border-radius: 50%; background-color: @segColor; display: inline-block;"></span>
+                        <span class="fw-semibold text-dark">@genre.GenreName</span>
+                        <span class="text-muted">(@(genre.Percentage)%)</span>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    <!-- Saved Folios Grid -->
+    @if (!Model.Wishlist.Items.Any())
+    {
+        <div class="card border-0 shadow-sm p-5 text-center bg-white my-4" style="border-radius: var(--radius-lg);">
+            <i class="bi bi-heart fs-1 text-muted mb-3"></i>
+            <h4 class="font-serif">Your Reading Sanctum is Empty</h4>
+            <p class="text-muted small">Save rare folios, clothbound classics, and signed first editions here as you browse the vault.</p>
+            <div class="mt-2">
+                <a asp-controller="Catalog" asp-action="Index" class="btn btn-primary px-4">
+                    <i class="bi bi-compass me-1"></i> Browse Catalog
+                </a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4 mb-5">
+            @foreach (var item in Model.Wishlist.Items)
+            {
+                <div class="col d-flex">
+                    <div class="book-card w-100">
+                        <div class="book-cover-wrap">
+                            @if (!string.IsNullOrEmpty(item.Badge))
+                            {
+                                <span class="badge-curation">@item.Badge</span>
+                            }
+                            <form asp-action="Remove" method="post" class="position-absolute" style="top: 1rem; right: 1rem; z-index: 5;">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="productId" value="@item.ProductId" />
+                                <button type="submit" class="btn btn-sm btn-light rounded-circle shadow-sm" title="Remove from sanctum" style="width: 32px; height: 32px; padding: 0;">
+                                    <i class="bi bi-x-lg text-danger"></i>
+                                </button>
+                            </form>
+                            <a asp-controller="Catalog" asp-action="Details" asp-route-id="@item.ProductId" class="d-block text-center">
+                                <img src="@item.ImageURL" alt="@item.ProductName" class="book-cover-img"
+                                     onerror="this.onerror=null;this.src='/images/books/default-book-cover.svg';" />
+                            </a>
+                        </div>
+                        <div class="book-card-body">
+                            <div class="book-genre-pill">@item.CategoryName</div>
+                            <h5 class="book-card-title" dir="auto">
+                                <a asp-controller="Catalog" asp-action="Details" asp-route-id="@item.ProductId">@item.ProductName</a>
+                            </h5>
+                            <div class="book-card-author" dir="auto">By @item.Author</div>
+                            <div class="small text-muted mb-2 fst-italic">@item.BindingFormat</div>
+
+                            @if (!string.IsNullOrEmpty(item.Notes))
+                            {
+                                <div class="p-2 mb-3 rounded small bg-light text-muted border-start border-2 border-primary">
+                                    <i class="bi bi-pin-angle me-1"></i> @item.Notes
+                                </div>
+                            }
+
+                            <div class="book-card-footer">
+                                <div>
+                                    <div class="book-price">&pound;@item.Price.ToString("F2")</div>
+                                    @if (item.InStock)
+                                    {
+                                        <small class="text-success"><i class="bi bi-check-circle-fill"></i> In Stock</small>
+                                    }
+                                    else
+                                    {
+                                        <small class="text-danger"><i class="bi bi-x-circle-fill"></i> Out of Print</small>
+                                    }
+                                </div>
+                                @if (item.InStock)
+                                {
+                                    <form asp-action="MoveToCart" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="productId" value="@item.ProductId" />
+                                        <button type="submit" class="btn btn-sm btn-primary">
+                                            <i class="bi bi-bag-plus me-1"></i> To Bag
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    <!-- Curatorial Complements Recommendation -->
+    @if (Model.Recommendations.Any())
+    {
+        <div class="mt-5 pt-4 border-top">
+            <div class="d-flex justify-content-between align-items-end mb-4">
+                <div>
+                    <div class="text-uppercase fw-bold text-secondary small letter-spacing-2">Curatorial Complements</div>
+                    <h3 class="mb-0 font-serif">You Might Also Desire</h3>
+                </div>
+                <a asp-controller="Catalog" asp-action="Index" class="btn btn-link text-primary fw-semibold p-0">
+                    Explore all <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-md-4 g-4">
+                @foreach (var rec in Model.Recommendations)
+                {
+                    <div class="col d-flex">
+                        <div class="book-card w-100">
+                            <div class="book-cover-wrap">
+                                <button type="button" class="btn-wishlist-toggle" data-product-id="@rec.ProductId">
+                                    <i class="bi bi-heart"></i>
+                                </button>
+                                <a asp-controller="Catalog" asp-action="Details" asp-route-id="@rec.ProductId" class="d-block text-center">
+                                    <img src="@rec.ImageURL" alt="@rec.ProductName" class="book-cover-img"
+                                         onerror="this.onerror=null;this.src='/images/books/default-book-cover.svg';" />
+                                </a>
+                            </div>
+                            <div class="book-card-body">
+                                <div class="book-genre-pill">@rec.CategoryName</div>
+                                <h6 class="book-card-title" dir="auto">
+                                    <a asp-controller="Catalog" asp-action="Details" asp-route-id="@rec.ProductId">@rec.ProductName</a>
+                                </h6>
+                                <div class="book-card-author small" dir="auto">@rec.Author</div>
+                                <div class="book-card-footer">
+                                    <div class="fw-bold font-serif text-primary">&pound;@rec.Price.ToString("F2")</div>
+                                    <form asp-controller="Cart" asp-action="AddToCart" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="productId" value="@rec.ProductId" />
+                                        <input type="hidden" name="quantity" value="1" />
+                                        <button type="submit" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-bag-plus"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>

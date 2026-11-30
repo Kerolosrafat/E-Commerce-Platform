@@ -1,0 +1,164 @@
+@model Bookito.Web.ViewModels.CheckoutViewModel
+@{
+    ViewData["Title"] = "Express Archival Checkout";
+}
+
+<div class="container my-4">
+    <!-- Stepper Navigation -->
+    <div class="checkout-stepper">
+        <div class="step-node completed">
+            <div class="step-circle"><i class="bi bi-check-lg"></i></div>
+            <div class="step-label">1. Folio Bag</div>
+        </div>
+        <div class="step-node active">
+            <div class="step-circle">2</div>
+            <div class="step-label">2. Courier Dispatch</div>
+        </div>
+        <div class="step-node">
+            <div class="step-circle">3</div>
+            <div class="step-label">3. Authorization</div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Shipping & Customer Form -->
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm p-4 p-md-5 bg-white mb-4" style="border-radius: var(--radius-lg);">
+                <div class="d-flex align-items-center mb-4">
+                    <span class="rounded-circle bg-light text-primary p-3 me-3"><i class="bi bi-geo-alt-fill fs-4"></i></span>
+                    <div>
+                        <div class="text-uppercase fw-bold text-secondary small letter-spacing-1">Step 2 of 3</div>
+                        <h4 class="fw-bold font-serif mb-0" style="color: var(--color-primary);">Archival Delivery Dossier</h4>
+                        <span class="text-muted small">Please verify your patron dispatch coordinates.</span>
+                    </div>
+                </div>
+
+                <form asp-action="ProcessCheckout" method="post" id="checkoutForm">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="CustomerName" class="form-label fw-semibold small text-muted text-uppercase"></label>
+                        <input asp-for="CustomerName" class="form-control py-2" placeholder="e.g. Eleanor Vance" />
+                        <span asp-validation-for="CustomerName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="CustomerEmail" class="form-label fw-semibold small text-muted text-uppercase"></label>
+                            <input asp-for="CustomerEmail" class="form-control py-2" placeholder="eleanor@bookito.archive" />
+                            <span asp-validation-for="CustomerEmail" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="CustomerPhone" class="form-label fw-semibold small text-muted text-uppercase"></label>
+                            <input asp-for="CustomerPhone" class="form-control py-2" placeholder="+44 131 496 0192" />
+                            <span asp-validation-for="CustomerPhone" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="ShippingAddress" class="form-label fw-semibold small text-muted text-uppercase"></label>
+                        <textarea asp-for="ShippingAddress" class="form-control" rows="3" placeholder="42 Canongate, Royal Mile, Old Town, Edinburgh EH8 8BN, UK"></textarea>
+                        <span asp-validation-for="ShippingAddress" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="ShippingMethod" class="form-label fw-semibold small text-muted text-uppercase"></label>
+                        <select asp-for="ShippingMethod" class="form-select py-2">
+                            <option value="Archival Courier Express (Tracked)">Archival Courier Express (Tracked) — Edinburgh &amp; Nationwide</option>
+                            <option value="Royal Mail Special Delivery (Guaranteed 1pm)">Royal Mail Special Delivery (Guaranteed by 1pm)</option>
+                            <option value="Edinburgh Vault In-Person Collection">Edinburgh Vault In-Person Collection (Canongate Sanctum)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-check p-3 rounded mb-3" style="background: var(--color-surface-soft); border: 1px dashed var(--color-border);">
+                        <input asp-for="ComplimentaryBookmark" class="form-check-input ms-0 me-2" type="checkbox" id="bookmarkCheck" />
+                        <label class="form-check-label fw-semibold small" for="bookmarkCheck">
+                            <i class="bi bi-bookmark-star-fill text-warning me-1"></i> Include Bookito Embossed Bookmark (Complimentary)
+                        </label>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="OrderNotes" class="form-label fw-semibold small text-muted text-uppercase"></label>
+                        <textarea asp-for="OrderNotes" class="form-control" rows="2" placeholder="Optional delivery instructions or archival plate inscription request..."></textarea>
+                        <span asp-validation-for="OrderNotes" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Payment Information Notice -->
+                    <div class="card bg-light border p-3 rounded-3 mb-4">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="fw-bold" style="color: var(--color-primary);"><i class="bi bi-stripe text-primary fs-5 me-2"></i>Stripe Payment Authorization</span>
+                            <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-lock-fill me-1"></i>256-Bit SSL Encrypted</span>
+                        </div>
+                        <p class="small text-muted mb-0">
+                            Upon submission, you will be redirected to the secure Stripe hosted checkout to authorize &pound;@Model.Cart.GrandTotal.ToString("F2"). Inventory is reserved atomically.
+                        </p>
+                    </div>
+
+                    <button type="submit" id="submitBtn" class="btn btn-primary btn-lg w-100 py-3 shadow-sm d-flex justify-content-center align-items-center">
+                        <i class="bi bi-credit-card-fill me-2"></i> Authorize &amp; Acquire Folios (&pound;@Model.Cart.GrandTotal.ToString("F2"))
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Order Review Column -->
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm p-4 bg-white sticky-top" style="border-radius: var(--radius-lg); top: 90px;">
+                <h5 class="fw-bold font-serif mb-3" style="color: var(--color-primary);">Acquisition Summary (@Model.Cart.TotalQuantity folios)</h5>
+
+                <!-- Items list -->
+                <div class="overflow-auto mb-3" style="max-height: 280px;">
+                    @foreach (var item in Model.Cart.Items)
+                    {
+                        <div class="d-flex align-items-center py-2 border-bottom">
+                            <img src="@item.ImageURL" alt="@item.ProductName" class="rounded me-3 border shadow-xs"
+                                 style="width: 44px; height: 60px; object-fit: cover;"
+                                 onerror="this.onerror=null;this.src='/images/books/default-book-cover.svg';" />
+                            <div class="flex-grow-1 min-w-0">
+                                <div class="fw-bold font-serif text-truncate small">@item.ProductName</div>
+                                <div class="small text-muted">@item.Author &bull; Qty: @item.Quantity</div>
+                            </div>
+                            <div class="fw-bold font-serif small text-primary ms-2">&pound;@item.LineTotal.ToString("F2")</div>
+                        </div>
+                    }
+                </div>
+
+                <!-- Price breakdown -->
+                <div class="d-flex justify-content-between small text-muted mb-2">
+                    <span>Folios Subtotal</span>
+                    <span class="fw-semibold font-serif text-dark">&pound;@Model.Cart.Subtotal.ToString("F2")</span>
+                </div>
+                <div class="d-flex justify-content-between small text-muted mb-2">
+                    <span>Archival Courier Fee</span>
+                    <span class="fw-semibold font-serif text-dark">
+                        @(Model.Cart.ShippingFee == 0 ? "FREE" : $"£{Model.Cart.ShippingFee:F2}")
+                    </span>
+                </div>
+                <div class="d-flex justify-content-between small text-muted mb-2">
+                    <span>Estimated VAT / Tax (8%)</span>
+                    <span class="fw-semibold font-serif text-dark">&pound;@Model.Cart.TaxAmount.ToString("F2")</span>
+                </div>
+
+                @if (Model.Cart.DiscountAmount > 0)
+                {
+                    <div class="d-flex justify-content-between small text-success mb-2">
+                        <span>Patron Discount Voucher</span>
+                        <span class="fw-bold font-serif">-&pound;@Model.Cart.DiscountAmount.ToString("F2")</span>
+                    </div>
+                }
+
+                <hr class="my-3" />
+
+                <div class="d-flex justify-content-between fs-5 fw-bold font-serif" style="color: var(--color-primary);">
+                    <span>Total Due</span>
+                    <span>&pound;@Model.Cart.GrandTotal.ToString("F2")</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

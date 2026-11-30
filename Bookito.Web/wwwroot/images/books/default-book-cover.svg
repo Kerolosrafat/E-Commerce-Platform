@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgCover" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#355872" />
+      <stop offset="40%" stop-color="#263E50" />
+      <stop offset="100%" stop-color="#182733" />
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F7EDD7" />
+      <stop offset="50%" stop-color="#C5A059" />
+      <stop offset="100%" stop-color="#9A7B39" />
+    </linearGradient>
+    <filter id="subtleShadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000000" flood-opacity="0.35" />
+    </filter>
+  </defs>
+
+  <!-- Book Spine & Body -->
+  <rect width="400" height="600" fill="url(#bgCover)" rx="8" />
+  
+  <!-- Spine crease highlight -->
+  <line x1="28" y1="0" x2="28" y2="600" stroke="url(#goldGrad)" stroke-width="1.5" stroke-opacity="0.5" />
+  <line x1="32" y1="0" x2="32" y2="600" stroke="#000000" stroke-width="1" stroke-opacity="0.25" />
+
+  <!-- Outer Double Gold Filigree Border -->
+  <rect x="46" y="36" width="318" height="528" fill="none" stroke="url(#goldGrad)" stroke-width="1.8" rx="4" />
+  <rect x="54" y="44" width="302" height="512" fill="none" stroke="url(#goldGrad)" stroke-width="0.8" stroke-opacity="0.6" rx="2" />
+
+  <!-- Corner Ornaments -->
+  <polygon points="46,56 56,46 66,56 56,66" fill="url(#goldGrad)" />
+  <polygon points="364,56 354,46 344,56 354,66" fill="url(#goldGrad)" />
+  <polygon points="46,544 56,534 66,544 56,554" fill="url(#goldGrad)" />
+  <polygon points="364,544 354,534 344,544 354,554" fill="url(#goldGrad)" />
+
+  <!-- Header Header Medallion -->
+  <circle cx="205" cy="100" r="26" fill="none" stroke="url(#goldGrad)" stroke-width="1.5" />
+  <circle cx="205" cy="100" r="20" fill="none" stroke="url(#goldGrad)" stroke-width="0.8" stroke-dasharray="3,2" />
+  <text x="205" y="105" text-anchor="middle" fill="url(#goldGrad)" font-family="'Playfair Display', Georgia, serif" font-size="16" font-weight="bold">B</text>
+
+  <!-- Curatorial Imprint Header -->
+  <text x="205" y="150" text-anchor="middle" fill="url(#goldGrad)" font-family="'Inter', sans-serif" font-size="9" font-weight="600" letter-spacing="4">BOOKITO ARCHIVAL EDITION</text>
+  <line x1="120" y1="164" x2="290" y2="164" stroke="url(#goldGrad)" stroke-width="0.8" stroke-opacity="0.7" />
+
+  <!-- Center Decorative Diamond Crest -->
+  <polygon points="205,210 240,245 205,280 170,245" fill="none" stroke="url(#goldGrad)" stroke-width="1.2" stroke-opacity="0.8" />
+  <circle cx="205" cy="245" r="5" fill="url(#goldGrad)" />
+
+  <!-- Main Title & Volume Typography -->
+  <text x="205" y="335" text-anchor="middle" fill="#FFFFFF" font-family="'Playfair Display', Georgia, serif" font-size="22" font-weight="bold" letter-spacing="3">BOOKITO ARCHIVE</text>
+  <text x="205" y="370" text-anchor="middle" fill="#B8D4E9" font-family="'Playfair Display', Georgia, serif" font-size="14" font-style="italic">Classic &amp; Contemporary Works</text>
+
+  <!-- Separator Bar with Stars -->
+  <line x1="110" y1="400" x2="185" y2="400" stroke="url(#goldGrad)" stroke-width="1" stroke-opacity="0.6" />
+  <circle cx="205" cy="400" r="3" fill="url(#goldGrad)" />
+  <line x1="225" y1="400" x2="300" y2="400" stroke="url(#goldGrad)" stroke-width="1" stroke-opacity="0.6" />
+
+  <!-- Provenance & Vault Location -->
+  <text x="205" y="475" text-anchor="middle" fill="url(#goldGrad)" font-family="'Inter', sans-serif" font-size="8.5" font-weight="600" letter-spacing="3">EDINBURGH ARCHIVAL VAULT</text>
+  <text x="205" y="495" text-anchor="middle" fill="#E2EBF0" font-family="'Inter', sans-serif" font-size="8" letter-spacing="2">ESTABLISHED MMXXI &#x2022; RARE PRINTS</text>
+
+  <!-- Bottom Imprint -->
+  <line x1="130" y1="520" x2="280" y2="520" stroke="url(#goldGrad)" stroke-width="0.8" stroke-opacity="0.5" />
+  <text x="205" y="540" text-anchor="middle" fill="url(#goldGrad)" font-family="'Inter', sans-serif" font-size="7.5" letter-spacing="2" fill-opacity="0.85">ACID-FREE PRESERVATION</text>
+</svg>

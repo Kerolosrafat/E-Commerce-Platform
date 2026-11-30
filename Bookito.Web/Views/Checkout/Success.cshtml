@@ -1,0 +1,117 @@
+@model Bookito.Web.ViewModels.OrderConfirmationViewModel
+@{
+    ViewData["Title"] = $"Folio Acquisition #{Model.Order.OrderId} Confirmed";
+}
+
+<div class="container my-5">
+    <div class="card border-0 shadow-sm p-4 p-md-5 bg-white mx-auto" style="max-width: 820px; border-radius: var(--radius-lg);">
+        <!-- Header Checkmark -->
+        <div class="text-center mb-4">
+            <div class="rounded-circle text-white d-inline-flex align-items-center justify-content-center mb-3 shadow"
+                 style="width: 72px; height: 72px; background-color: var(--color-primary);">
+                <i class="bi bi-check-lg display-5"></i>
+            </div>
+            <div class="text-uppercase fw-bold text-secondary small letter-spacing-2">Acquisition Sealed</div>
+            <h2 class="display-6 fw-bold font-serif mb-2" style="color: var(--color-primary);">Thank You, Patron.</h2>
+            <p class="text-muted small">
+                Your payment was authorized successfully. Your folios are now being prepared with acid-free wrapping in our Edinburgh vault.
+            </p>
+            <div class="d-inline-block bg-light rounded-pill px-4 py-2 border">
+                <span class="text-muted small">Waybill Reference:</span>
+                <strong class="text-primary ms-1 font-serif">#BK-@Model.Order.OrderId.ToString("D5")</strong>
+            </div>
+        </div>
+
+        <!-- Stepper Preview -->
+        <div class="checkout-stepper my-4">
+            <div class="step-node completed">
+                <div class="step-circle"><i class="bi bi-check-lg"></i></div>
+                <div class="step-label">1. Folio Bag</div>
+            </div>
+            <div class="step-node completed">
+                <div class="step-circle"><i class="bi bi-check-lg"></i></div>
+                <div class="step-label">2. Courier Dispatch</div>
+            </div>
+            <div class="step-node active">
+                <div class="step-circle"><i class="bi bi-award"></i></div>
+                <div class="step-label">3. Sealed &amp; Paid</div>
+            </div>
+        </div>
+
+        <!-- Order Summary Details -->
+        <div class="row g-4 my-3">
+            <div class="col-md-6">
+                <div class="card h-100 bg-light border-0 rounded-3 p-3">
+                    <h6 class="fw-bold font-serif text-primary mb-2"><i class="bi bi-geo-alt-fill me-2 text-secondary"></i>Archival Delivery Address</h6>
+                    <div class="small text-dark fw-semibold">@Model.Order.CustomerName</div>
+                    <div class="small text-muted">@Model.Order.ShippingAddress</div>
+                    <div class="small text-muted mt-1"><i class="bi bi-telephone me-1"></i>@Model.Order.CustomerPhone</div>
+                    <div class="small text-muted mt-1"><i class="bi bi-truck me-1"></i>@Model.Order.ShippingMethod</div>
+                    @if (Model.Order.ComplimentaryBookmark)
+                    {
+                        <div class="small text-success mt-1"><i class="bi bi-bookmark-star-fill text-warning me-1"></i> Bookito Embossed Bookmark Included</div>
+                    }
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card h-100 bg-light border-0 rounded-3 p-3">
+                    <h6 class="fw-bold font-serif text-primary mb-2"><i class="bi bi-shield-check me-2 text-success"></i>Archival Payment Record</h6>
+                    <div class="small"><span class="text-muted">Method:</span> <strong>@(Model.Order.Payment?.Method ?? "Stripe Card Authorization")</strong></div>
+                    <div class="small"><span class="text-muted">Status:</span> <span class="badge bg-success-subtle text-success border border-success-subtle">Authorized &amp; Paid</span></div>
+                    <div class="small text-truncate"><span class="text-muted">Transaction ID:</span> <code class="text-dark">@(Model.Order.Payment?.TransactionId ?? Model.Order.StripeSessionId ?? "pi_live_bookito_archive")</code></div>
+                    <div class="small mt-1"><span class="text-muted">Timestamp:</span> @Model.Order.OrderDate.ToString("f")</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Items Table -->
+        <div class="table-responsive my-3">
+            <table class="table align-middle">
+                <thead class="bg-light small text-uppercase text-muted">
+                    <tr>
+                        <th>Folio Edition</th>
+                        <th class="text-center">Quantity</th>
+                        <th class="text-end">Price</th>
+                        <th class="text-end">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Order.Items)
+                    {
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <img src="@item.ImageURL" alt="@item.ProductName" class="rounded me-3 border"
+                                         style="width: 38px; height: 50px; object-fit: cover;"
+                                         onerror="this.onerror=null;this.src='/images/books/default-book-cover.svg';" />
+                                    <div>
+                                        <div class="fw-bold font-serif small">@item.ProductName</div>
+                                        <div class="small text-muted">@item.Author &bull; @item.BindingFormat</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="text-center font-serif">@item.Quantity</td>
+                            <td class="text-end font-serif small">&pound;@item.UnitPrice.ToString("F2")</td>
+                            <td class="text-end font-serif fw-bold small text-primary">&pound;@item.LineTotal.ToString("F2")</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3" class="text-end fw-bold font-serif">Total Authorized:</td>
+                        <td class="text-end fw-bold font-serif text-primary fs-5">&pound;@Model.Order.TotalPrice.ToString("F2")</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mt-4">
+            <a asp-controller="Catalog" asp-action="Index" class="btn btn-outline-primary btn-sm">
+                &larr; Return to Vault
+            </a>
+            <a asp-controller="Account" asp-action="Profile" class="btn btn-primary btn-sm">
+                <i class="bi bi-person-circle me-1"></i> View Patron Sanctum &amp; Tracking
+            </a>
+        </div>
+    </div>
+</div>

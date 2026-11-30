@@ -1,0 +1,190 @@
+@model Bookito.Web.ViewModels.ProductFormViewModel
+@{
+    ViewData["Title"] = "Catalog New Archival Folio";
+}
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white" style="border: 1px solid var(--color-border) !important;">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <span class="badge rounded-pill px-3 py-1 mb-2 fw-semibold text-uppercase" style="background-color: var(--color-section-soft); color: var(--color-ink); border: 1px solid var(--color-border);">
+                            <i class="bi bi-feather me-1 text-primary"></i> Bibliographic Acquisition
+                        </span>
+                        <h2 class="book-title mb-1">Catalog New Archival Folio</h2>
+                        <p class="text-muted small mb-0">Record a rare or modern classic edition into the Bookito Edinburgh archive.</p>
+                    </div>
+                    <a asp-action="Products" class="btn btn-outline-bookito rounded-pill px-3">
+                        &larr; Back to Folios
+                    </a>
+                </div>
+
+                <form asp-action="CreateProduct" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3" role="alert"></div>
+
+                    <!-- Core Bibliographic Identifiers -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-8">
+                            <label asp-for="ProductName" class="form-label fw-semibold"></label>
+                            <input asp-for="ProductName" class="form-control py-2" placeholder="e.g. The Secret History" />
+                            <span asp-validation-for="ProductName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Author" class="form-label fw-semibold"></label>
+                            <input asp-for="Author" class="form-control py-2" placeholder="e.g. Donna Tartt" />
+                            <span asp-validation-for="Author" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label asp-for="CategoryId" class="form-label fw-semibold"></label>
+                            <select asp-for="CategoryId" class="form-select py-2">
+                                <option value="">-- Select Curated Aisle --</option>
+                                @foreach (var cat in Model.AvailableCategories)
+                                {
+                                    <option value="@cat.CategoryId">@cat.CategoryName</option>
+                                }
+                            </select>
+                            <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="BindingFormat" class="form-label fw-semibold"></label>
+                            <select asp-for="BindingFormat" class="form-select py-2">
+                                <option value="Hardcover (Clothbound)">Hardcover (Clothbound)</option>
+                                <option value="Hardcover (Quarter Leather)">Hardcover (Quarter Leather)</option>
+                                <option value="Paperback (French Flaps)">Paperback (French Flaps)</option>
+                                <option value="Deckle Edge Edition">Deckle Edge Edition</option>
+                                <option value="Leatherbound Collector">Leatherbound Collector</option>
+                            </select>
+                            <span asp-validation-for="BindingFormat" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="ISBN" class="form-label fw-semibold"></label>
+                            <input asp-for="ISBN" class="form-control py-2 font-monospace" placeholder="978-0-14-016777-1" />
+                            <span asp-validation-for="ISBN" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <!-- Commercials & Pagination -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-3">
+                            <label asp-for="Price" class="form-label fw-semibold"></label>
+                            <div class="input-group">
+                                <span class="input-group-text">£</span>
+                                <input asp-for="Price" class="form-control py-2" type="number" step="0.01" min="0.01" placeholder="28.00" />
+                            </div>
+                            <span asp-validation-for="Price" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-3">
+                            <label asp-for="Quantity" class="form-label fw-semibold"></label>
+                            <input asp-for="Quantity" class="form-control py-2" type="number" min="0" placeholder="15" />
+                            <span asp-validation-for="Quantity" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-3">
+                            <label asp-for="Pages" class="form-label fw-semibold"></label>
+                            <input asp-for="Pages" class="form-control py-2" type="number" min="1" placeholder="560" />
+                            <span asp-validation-for="Pages" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-3">
+                            <label asp-for="Rating" class="form-label fw-semibold"></label>
+                            <input asp-for="Rating" class="form-control py-2" type="number" step="0.1" min="1.0" max="5.0" placeholder="4.9" />
+                            <span asp-validation-for="Rating" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <!-- Imprint & Curatorial Badge -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label asp-for="Publisher" class="form-label fw-semibold"></label>
+                            <input asp-for="Publisher" class="form-control py-2" placeholder="e.g. Penguin Classics / Faber & Faber" />
+                            <span asp-validation-for="Publisher" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Translator" class="form-label fw-semibold"></label>
+                            <input asp-for="Translator" class="form-control py-2" placeholder="e.g. Richard Pevear & Larissa Volokhonsky" />
+                            <span asp-validation-for="Translator" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Badge" class="form-label fw-semibold"></label>
+                            <input asp-for="Badge" class="form-control py-2" placeholder="e.g. Curator's Choice, Staff Pick" />
+                            <span asp-validation-for="Badge" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <!-- Flags -->
+                    <div class="d-flex gap-4 p-3 rounded-3 mb-3" style="background-color: var(--color-canvas); border: 1px solid var(--color-border);">
+                        <div class="form-check">
+                            <input asp-for="IsSignedCopy" class="form-check-input" type="checkbox" id="signedCheck" />
+                            <label class="form-check-label fw-semibold" for="signedCheck">
+                                <i class="bi bi-pen-fill text-gold me-1"></i> Signed by Author / First Edition
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input asp-for="IsFeatured" class="form-check-input" type="checkbox" id="featuredCheck" />
+                            <label class="form-check-label fw-semibold" for="featuredCheck">
+                                <i class="bi bi-star-fill text-primary me-1"></i> Feature on Front Showcase & Hero
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Synopsis & Pull Quotes -->
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label fw-semibold"></label>
+                        <textarea asp-for="Description" class="form-control" rows="4" placeholder="Literary context, narrative arc, critical significance, and edition provenance..."></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="EditorialQuote" class="form-label fw-semibold"></label>
+                            <textarea asp-for="EditorialQuote" class="form-control" rows="2" placeholder="e.g. 'A towering achievement in modern prose.' — The Times"></textarea>
+                            <span asp-validation-for="EditorialQuote" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="ReaderReviewQuote" class="form-label fw-semibold"></label>
+                            <textarea asp-for="ReaderReviewQuote" class="form-control" rows="2" placeholder="e.g. 'A spellbinding exploration of guilt and aesthetics.' — Patron Review"></textarea>
+                            <span asp-validation-for="ReaderReviewQuote" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <!-- Cover Art Upload or Existing Path -->
+                    <div class="mb-4">
+                        <label asp-for="ImageFile" class="form-label fw-semibold"></label>
+                        <input asp-for="ImageFile" type="file" class="form-control" accept="image/*,.svg" onchange="previewImage(this)" />
+                        <span class="small text-muted d-block mt-1">Recommended format: SVG, PNG, or WEBP. Defaults to an archival SVG cover if left empty.</span>
+                        <div class="mt-3 d-none" id="previewContainer">
+                            <div class="small text-muted mb-1">Cover Preview:</div>
+                            <img id="imgPreview" src="#" alt="Preview" class="rounded border p-1 shadow-xs" style="max-height: 160px;" />
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-3 pt-3 border-top" style="border-color: var(--color-border) !important;">
+                        <a asp-action="Products" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
+                        <button type="submit" class="btn btn-bookito rounded-pill px-5 fw-semibold">
+                            Record Folio to Archive
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function previewImage(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    $('#imgPreview').attr('src', e.target.result);
+                    $('#previewContainer').removeClass('d-none');
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+}

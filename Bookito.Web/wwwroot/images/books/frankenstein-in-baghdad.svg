@@ -1,0 +1,64 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgCover" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1a102a" />
+      <stop offset="100%" stop-color="#090510" />
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F7EDD7" />
+      <stop offset="50%" stop-color="#7aaace" />
+      <stop offset="100%" stop-color="#9A7B39" />
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#000000" flood-opacity="0.4" />
+    </filter>
+  </defs>
+
+  <!-- Book Base -->
+  <rect width="400" height="600" fill="url(#bgCover)" rx="8" />
+
+  <!-- Spine Crease -->
+  <line x1="28" y1="0" x2="28" y2="600" stroke="#7aaace" stroke-width="1.5" stroke-opacity="0.45" />
+  <line x1="32" y1="0" x2="32" y2="600" stroke="#000000" stroke-width="1" stroke-opacity="0.3" />
+
+  <!-- Double Filigree Border -->
+  <rect x="46" y="36" width="318" height="528" fill="none" stroke="url(#gold)" stroke-width="1.6" rx="4" />
+  <rect x="54" y="44" width="302" height="512" fill="none" stroke="url(#gold)" stroke-width="0.8" stroke-opacity="0.6" rx="2" />
+
+  <!-- Corner Diamonds -->
+  <polygon points="46,54 54,46 62,54 54,62" fill="url(#gold)" />
+  <polygon points="364,54 356,46 348,54 356,62" fill="url(#gold)" />
+  <polygon points="46,546 54,538 62,546 54,554" fill="url(#gold)" />
+  <polygon points="364,546 356,538 348,546 356,554" fill="url(#gold)" />
+
+  <!-- Medallion Crest -->
+  <circle cx="205" cy="95" r="24" fill="none" stroke="url(#gold)" stroke-width="1.4" />
+  <circle cx="205" cy="95" r="18" fill="none" stroke="url(#gold)" stroke-width="0.8" stroke-dasharray="3,2" />
+  <text x="205" y="101" text-anchor="middle" fill="url(#gold)" font-family="'Playfair Display', Georgia, serif" font-size="16" font-weight="bold">B</text>
+
+  <!-- Top Imprint Header -->
+  <text x="205" y="142" text-anchor="middle" fill="url(#gold)" font-family="'Inter', sans-serif" font-size="9" font-weight="600" letter-spacing="4">BOOKITO ARCHIVAL FOLIO</text>
+  <line x1="110" y1="156" x2="300" y2="156" stroke="url(#gold)" stroke-width="0.8" stroke-opacity="0.6" />
+
+  <!-- Central Diamond Ornament -->
+  <polygon points="205,185 225,205 205,225 185,205" fill="none" stroke="url(#gold)" stroke-width="1.2" stroke-opacity="0.75" />
+  <circle cx="205" cy="205" r="3.5" fill="url(#gold)" />
+
+  <!-- Book Title (Bespoke per Book) -->
+    <text x="205" y="275" text-anchor="middle" fill="#FFFFFF" font-family="'Playfair Display', Georgia, serif" font-size="22" font-weight="bold" letter-spacing="1">بساتين عربستان</text>
+
+  <!-- Divider -->
+  <line x1="130" y1="355" x2="280" y2="355" stroke="url(#gold)" stroke-width="1" stroke-opacity="0.8" />
+  <circle cx="205" cy="355" r="4" fill="url(#gold)" />
+
+  <!-- Category & Imprint Subtitle -->
+  <text x="205" y="385" text-anchor="middle" fill="#c5b8e9" font-family="'Playfair Display', Georgia, serif" font-style="italic" font-size="13">Fantasy &amp; Sci-Fi &#x2022; EST. 2015</text>
+
+  <!-- Author Section -->
+  <text x="205" y="445" text-anchor="middle" fill="url(#gold)" font-family="'Inter', sans-serif" font-size="10" font-weight="600" letter-spacing="3" fill-opacity="0.8">AUTHOR &#x2022; ARCHIVAL PRINT</text>
+  <text x="205" y="480" text-anchor="middle" fill="#FFFFFF" font-family="'Playfair Display', Georgia, serif" font-size="18" font-weight="bold" letter-spacing="1">أسامة المسلم</text>
+
+  <!-- Bottom Coordinates -->
+  <line x1="110" y1="515" x2="300" y2="515" stroke="url(#gold)" stroke-width="0.8" stroke-opacity="0.4" />
+  <text x="205" y="538" text-anchor="middle" fill="url(#gold)" font-family="'Inter', sans-serif" font-size="8.5" letter-spacing="3" fill-opacity="0.85">EDINBURGH ARCHIVE &#x2022; FOLIO VAULT</text>
+</svg>

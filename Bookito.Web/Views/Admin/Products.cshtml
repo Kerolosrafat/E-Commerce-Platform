@@ -1,0 +1,137 @@
+@model IReadOnlyList<Bookito.BLL.DTOs.ProductDto>
+@{
+    ViewData["Title"] = "Archival Folios Management";
+}
+
+<div class="container my-4">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center mb-4 gap-3">
+        <div>
+            <span class="badge rounded-pill px-3 py-1 mb-2 fw-semibold text-uppercase" style="background-color: var(--color-section-soft); color: var(--color-ink); border: 1px solid var(--color-border);">
+                <i class="bi bi-book me-1 text-primary"></i> Rare Book Registries
+            </span>
+            <h2 class="book-title mb-1">Archival Folios & Editions</h2>
+            <p class="text-muted small mb-0">Browse, curate, and maintain rare books, bindings, and shelf inventory using interactive DataTables.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="CreateProduct" class="btn btn-bookito rounded-pill px-4 shadow-sm fw-semibold">
+                <i class="bi bi-plus-circle-fill me-1"></i> Catalog New Folio
+            </a>
+            <a asp-action="Index" class="btn btn-outline-bookito rounded-pill px-3">
+                &larr; Dashboard
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-3" role="alert">
+            <i class="bi bi-check-circle me-1"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white" style="border: 1px solid var(--color-border) !important;">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="productsDataTable" style="width: 100%;">
+                <thead class="small text-uppercase text-muted" style="background-color: var(--color-canvas); border-bottom: 1px solid var(--color-border);">
+                    <tr>
+                        <th style="width: 60px;">Folio</th>
+                        <th>Book Title & Author</th>
+                        <th>Curated Aisle</th>
+                        <th>Binding & ISBN</th>
+                        <th>Price</th>
+                        <th>Vault Qty</th>
+                        <th>Status</th>
+                        <th class="text-end" style="width: 140px;">Curator Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model)
+                    {
+                        <tr style="border-bottom: 1px solid var(--color-border);">
+                            <td>
+                                <img src="@p.ImageURL" alt="@p.ProductName" class="rounded border shadow-xs" style="width: 44px; height: 66px; object-fit: cover;" onerror="this.onerror=null;this.src='/images/books/default-book-cover.svg';" />
+                            </td>
+                            <td>
+                                <div class="fw-bold text-dark book-card-title mb-0" style="font-size: 1rem;">@p.ProductName</div>
+                                <div class="small text-muted mb-1">by <strong style="color: var(--color-ink);">@p.Author</strong></div>
+                                @if (p.IsSignedCopy)
+                                {
+                                    <span class="badge rounded-pill px-2 py-0 text-gold" style="background-color: #FAF5EA; border: 1px solid #E8DFCB; font-size: 0.7rem;">
+                                        <i class="bi bi-pen-fill me-1"></i> Signed Copy
+                                    </span>
+                                }
+                                @if (p.IsFeatured)
+                                {
+                                    <span class="badge rounded-pill px-2 py-0 text-primary" style="background-color: #E8F4FD; border: 1px solid #B5DDFC; font-size: 0.7rem;">
+                                        <i class="bi bi-star-fill me-1"></i> Featured
+                                    </span>
+                                }
+                            </td>
+                            <td>
+                                <span class="badge rounded-pill px-3 py-1" style="background-color: var(--color-section-soft); color: var(--color-ink); border: 1px solid var(--color-border);">
+                                    @p.CategoryName
+                                </span>
+                            </td>
+                            <td>
+                                <div class="small fw-semibold text-dark">@p.BindingFormat</div>
+                                <div class="small text-muted font-monospace" style="font-size: 0.75rem;">@p.ISBN</div>
+                            </td>
+                            <td class="fw-bold" style="color: var(--color-ink); font-family: 'Playfair Display', serif;">
+                                £@p.Price.ToString("N2")
+                            </td>
+                            <td>
+                                <span class="fw-bold">@p.Quantity</span>
+                            </td>
+                            <td>
+                                @if (p.Quantity > 10)
+                                {
+                                    <span class="badge bg-success-subtle text-success rounded-pill px-2 py-1">In Stock</span>
+                                }
+                                else if (p.Quantity > 0)
+                                {
+                                    <span class="badge bg-warning-subtle text-warning rounded-pill px-2 py-1">Low (@p.Quantity)</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger-subtle text-danger rounded-pill px-2 py-1">Out of Vault</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <div class="d-flex justify-content-end gap-2">
+                                    <a asp-action="EditProduct" asp-route-id="@p.ProductId" class="btn btn-outline-bookito btn-sm rounded-circle p-2" title="Edit Folio">
+                                        <i class="bi bi-pencil-fill"></i>
+                                    </a>
+                                    <form asp-action="DeleteProduct" asp-route-id="@p.ProductId" method="post" class="d-inline"
+                                          onsubmit="return confirm('Are you sure you want to permanently delete \'@p.ProductName\' from the archive?');">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-outline-danger btn-sm rounded-circle p-2" title="Delete Folio">
+                                            <i class="bi bi-trash-fill"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#productsDataTable').DataTable({
+                responsive: true,
+                order: [[1, 'asc']],
+                pageLength: 10,
+                lengthMenu: [5, 10, 25, 50],
+                language: {
+                    search: "_INPUT_",
+                    searchPlaceholder: "Search folios, author, ISBN..."
+                }
+            });
+        });
+    </script>
+}

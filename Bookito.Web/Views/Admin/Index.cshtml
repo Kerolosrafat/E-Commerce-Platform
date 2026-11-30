@@ -1,0 +1,204 @@
+@model Bookito.Web.ViewModels.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Edinburgh Curator Control Center";
+}
+
+<div class="container my-4">
+    <!-- Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+        <div>
+            <span class="badge rounded-pill px-3 py-1 fw-bold text-uppercase mb-2" style="background-color: var(--color-section-soft); color: var(--color-ink); border: 1px solid var(--color-border);">
+                <i class="bi bi-shield-lock me-1 text-primary"></i> Curator & Archive Vault Suite
+            </span>
+            <h2 class="book-title mb-0">Executive Archival Dashboard</h2>
+            <p class="text-muted small mb-0">High-level bibliographic operations, real-time revenue, and inventory alerts.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="CreateProduct" class="btn btn-bookito rounded-pill px-3 shadow-sm">
+                <i class="bi bi-plus-lg me-1"></i> Catalog New Folio
+            </a>
+            <a asp-action="Orders" class="btn btn-outline-bookito rounded-pill px-3">
+                <i class="bi bi-journal-bookmark me-1"></i> All Orders
+            </a>
+            <a asp-action="Categories" class="btn btn-outline-bookito rounded-pill px-3">
+                <i class="bi bi-collection me-1"></i> Aisles
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-3" role="alert">
+            <i class="bi bi-check-circle me-1"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Metrics Cards Row -->
+    <div class="row g-4 mb-4">
+        <!-- Revenue Card -->
+        <div class="col-xl-3 col-sm-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100 border-start border-4 border-success" style="border: 1px solid var(--color-border) !important; border-left: 5px solid #2D6A4F !important;">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="small fw-bold text-uppercase text-muted">Total Acquisitions</span>
+                    <span class="rounded-circle p-2" style="background-color: #EBF7EE; color: #2D6A4F;"><i class="bi bi-currency-pound fs-5"></i></span>
+                </div>
+                <h3 class="fw-bold mb-1" style="color: var(--color-ink); font-family: 'Playfair Display', serif;">£@Model.TotalRevenue.ToString("N2")</h3>
+                <span class="small text-success fw-semibold"><i class="bi bi-graph-up-arrow me-1"></i> Settled Stripe transactions</span>
+            </div>
+        </div>
+
+        <!-- Orders Card -->
+        <div class="col-xl-3 col-sm-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100 border-start border-4 border-primary" style="border: 1px solid var(--color-border) !important; border-left: 5px solid var(--color-ink) !important;">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="small fw-bold text-uppercase text-muted">Total Dispatches</span>
+                    <span class="rounded-circle p-2" style="background-color: #E8F4FD; color: var(--color-ink);"><i class="bi bi-box-seam fs-5"></i></span>
+                </div>
+                <h3 class="fw-bold mb-1" style="color: var(--color-ink); font-family: 'Playfair Display', serif;">@Model.TotalOrders</h3>
+                <span class="small text-muted">Archival patron orders</span>
+            </div>
+        </div>
+
+        <!-- Books Card -->
+        <div class="col-xl-3 col-sm-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100 border-start border-4 border-info" style="border: 1px solid var(--color-border) !important; border-left: 5px solid var(--color-archive) !important;">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="small fw-bold text-uppercase text-muted">Catalogued Folios</span>
+                    <span class="rounded-circle p-2" style="background-color: #F0F4F8; color: var(--color-archive);"><i class="bi bi-book fs-5"></i></span>
+                </div>
+                <h3 class="fw-bold mb-1" style="color: var(--color-ink); font-family: 'Playfair Display', serif;">@Model.TotalProducts</h3>
+                <span class="small text-muted">Active curated volumes</span>
+            </div>
+        </div>
+
+        <!-- Low Stock Warning Card -->
+        <div class="col-xl-3 col-sm-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100 border-start border-4 border-warning" style="border: 1px solid var(--color-border) !important; border-left: 5px solid #E67E22 !important;">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="small fw-bold text-uppercase text-muted">Low Stock Alert</span>
+                    <span class="rounded-circle p-2" style="background-color: #FEF9E7; color: #E67E22;"><i class="bi bi-exclamation-triangle fs-5"></i></span>
+                </div>
+                <h3 class="fw-bold mb-1 text-warning" style="font-family: 'Playfair Display', serif;">@Model.LowStockProductsCount</h3>
+                <span class="small text-muted">&le; 10 editions remaining</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tables Row -->
+    <div class="row g-4">
+        <!-- Recent Orders Table -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100" style="border: 1px solid var(--color-border) !important;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="book-title mb-0">Recent Archival Orders</h5>
+                    <a asp-action="Orders" class="small text-primary text-decoration-none fw-semibold">Inspect Full Ledger &rarr;</a>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="small text-muted" style="background-color: var(--color-canvas);">
+                            <tr>
+                                <th class="ps-3 py-2">Order #</th>
+                                <th class="py-2">Patron</th>
+                                <th class="py-2">Date</th>
+                                <th class="py-2">Acquisition</th>
+                                <th class="py-2">Status</th>
+                                <th class="text-end pe-3 py-2">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.RecentOrders.Any())
+                            {
+                                @foreach (var order in Model.RecentOrders)
+                                {
+                                    <tr style="border-bottom: 1px solid var(--color-border);">
+                                        <td class="ps-3 fw-bold font-monospace" style="color: var(--color-ink);">#BK-@order.OrderId.ToString("D5")</td>
+                                        <td>
+                                            <div class="small fw-semibold">@order.CustomerName</div>
+                                            <div class="small text-muted" style="font-size: 0.75rem;">@order.CustomerEmail</div>
+                                        </td>
+                                        <td class="small text-muted">@order.OrderDate.ToString("dd MMM, HH:mm")</td>
+                                        <td class="fw-bold small" style="color: var(--color-ink); font-family: 'Playfair Display', serif;">£@order.TotalPrice.ToString("N2")</td>
+                                        <td>
+                                            @if (order.OrderStatus == "PaidProcessing")
+                                            {
+                                                <span class="badge rounded-pill px-2 py-1" style="background-color: #E8F4FD; color: #1E6091; font-size: 0.75rem;">Binding</span>
+                                            }
+                                            else if (order.OrderStatus == "Shipped")
+                                            {
+                                                <span class="badge rounded-pill px-2 py-1" style="background-color: #EAF7EE; color: #1E7E34; font-size: 0.75rem;">Shipped</span>
+                                            }
+                                            else if (order.OrderStatus == "Delivered")
+                                            {
+                                                <span class="badge rounded-pill px-2 py-1" style="background-color: #EBF7EE; color: #2D6A4F; font-size: 0.75rem;">Delivered</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary rounded-pill px-2 py-1" style="font-size: 0.75rem;">@order.OrderStatus</span>
+                                            }
+                                        </td>
+                                        <td class="text-end pe-3">
+                                            <a asp-action="OrderDetails" asp-route-id="@order.OrderId" class="btn btn-outline-bookito btn-sm rounded-pill px-3 py-1">
+                                                Manage
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="6" class="text-center py-4 text-muted">No orders recorded yet.</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Low Stock Alert Folios -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100" style="border: 1px solid var(--color-border) !important;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="book-title mb-0">Rare & Low Stock</h5>
+                    <a asp-action="Products" class="small text-primary text-decoration-none fw-semibold">All Folios &rarr;</a>
+                </div>
+
+                @if (Model.LowStockProducts.Any())
+                {
+                    <div class="list-group list-group-flush">
+                        @foreach (var book in Model.LowStockProducts)
+                        {
+                            <div class="list-group-item px-0 py-3 d-flex align-items-center justify-content-between" style="border-bottom: 1px solid var(--color-border);">
+                                <div class="d-flex align-items-center">
+                                    <img src="@book.ImageURL" alt="@book.ProductName" class="rounded me-3 border shadow-xs" style="width: 38px; height: 56px; object-fit: cover;" onerror="this.onerror=null;this.src='/images/books/default-book-cover.svg';" />
+                                    <div>
+                                        <div class="fw-semibold small text-truncate" style="max-width: 150px; color: var(--color-ink);">@book.ProductName</div>
+                                        <div class="small text-muted">@book.Author</div>
+                                    </div>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge rounded-pill px-2 py-1 mb-1 d-block" style="background-color: #FEF9E7; color: #E67E22; border: 1px solid #FAD7A0;">
+                                        @book.Quantity left
+                                    </span>
+                                    <a asp-action="EditProduct" asp-route-id="@book.ProductId" class="btn btn-sm btn-outline-bookito rounded-pill py-0 px-2" style="font-size: 0.75rem;">
+                                        Restock
+                                    </a>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-5 text-muted">
+                        <i class="bi bi-check-circle-fill text-success fs-1 mb-2 d-block"></i>
+                        <p class="small mb-0">All archival folios are adequately stocked.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

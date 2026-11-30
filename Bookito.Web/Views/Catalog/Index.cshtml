@@ -1,0 +1,345 @@
+@model Bookito.Web.ViewModels.CatalogIndexViewModel
+@{
+    ViewData["Title"] = "Archival Folios Catalog";
+}
+
+<div class="container my-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" class="text-decoration-none">Vault</a></li>
+            <li class="breadcrumb-item active" aria-current="page">
+                @(Model.ActiveGenreName ?? "All Aisles")
+            </li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <!-- Filter Sidebar -->
+        <div class="col-lg-3">
+            <div class="card border-0 shadow-sm p-4 bg-white sticky-top" style="border-radius: var(--radius-lg); top: 90px; z-index: 100;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0" style="font-family: var(--font-heading);"><i class="bi bi-funnel me-2 text-primary"></i>Refine Vault</h5>
+                    <a asp-action="Index" class="small text-danger text-decoration-none fw-semibold">Reset</a>
+                </div>
+
+                <form method="get" asp-action="Index" id="filterForm">
+                    <!-- Search Keyword -->
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold text-uppercase text-muted">Author / Folio / ISBN</label>
+                        <div class="input-group">
+                            <input type="text" name="Search" class="form-control form-control-sm" placeholder="e.g. Donna Tartt, أحمد خالد توفيق..."
+                                   value="@Model.FilterParams.Search" />
+                            <button class="btn btn-sm btn-outline-secondary" type="submit"><i class="bi bi-search"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Aisles / Categories Filter (Standardized English Categories) -->
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold text-uppercase text-muted">Archival Aisles</label>
+                        <div class="list-group list-group-flush small">
+                            <a asp-action="Index" 
+                               asp-route-Search="@Model.FilterParams.Search"
+                               asp-route-Language="@Model.FilterParams.Language"
+                               asp-route-BindingFormat="@Model.FilterParams.BindingFormat"
+                               asp-route-MinPrice="@Model.FilterParams.MinPrice"
+                               asp-route-MaxPrice="@Model.FilterParams.MaxPrice"
+                               asp-route-SortBy="@Model.FilterParams.SortBy"
+                               class="list-group-item list-group-item-action border-0 px-2 py-1 rounded d-flex justify-content-between align-items-center @(Model.FilterParams.CategoryId == null && string.IsNullOrEmpty(Model.FilterParams.CategorySlug) ? "fw-bold text-primary bg-light" : "text-muted")">
+                                <span>All Aisles (112)</span>
+                            </a>
+                            @foreach (var cat in Model.Categories)
+                            {
+                                bool isCatActive = (Model.FilterParams.CategoryId == cat.CategoryId) || 
+                                                   (!string.IsNullOrEmpty(Model.FilterParams.CategorySlug) && Model.FilterParams.CategorySlug == cat.Slug);
+                                <a asp-action="Index"
+                                   asp-route-CategorySlug="@cat.Slug"
+                                   asp-route-CategoryId="@cat.CategoryId"
+                                   asp-route-Search="@Model.FilterParams.Search"
+                                   asp-route-Language="@Model.FilterParams.Language"
+                                   asp-route-BindingFormat="@Model.FilterParams.BindingFormat"
+                                   asp-route-MinPrice="@Model.FilterParams.MinPrice"
+                                   asp-route-MaxPrice="@Model.FilterParams.MaxPrice"
+                                   asp-route-SortBy="@Model.FilterParams.SortBy"
+                                   class="list-group-item list-group-item-action border-0 px-2 py-1 rounded d-flex justify-content-between align-items-center @(isCatActive ? "fw-bold text-primary bg-light" : "text-muted")">
+                                    <span><i class="@cat.IconClass me-2 text-secondary"></i>@cat.CategoryName</span>
+                                    <span class="badge bg-light text-dark rounded-pill">@cat.ProductCount</span>
+                                </a>
+                            }
+                        </div>
+                        <input type="hidden" name="CategoryId" value="@Model.FilterParams.CategoryId" />
+                        <input type="hidden" name="CategorySlug" value="@Model.FilterParams.CategorySlug" />
+                    </div>
+
+                    <!-- Language Filter -->
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold text-uppercase text-muted">Folio Language</label>
+                        <div class="d-flex flex-wrap gap-1">
+                            <a asp-action="Index"
+                               asp-route-CategoryId="@Model.FilterParams.CategoryId"
+                               asp-route-CategorySlug="@Model.FilterParams.CategorySlug"
+                               asp-route-Search="@Model.FilterParams.Search"
+                               asp-route-BindingFormat="@Model.FilterParams.BindingFormat"
+                               asp-route-MinPrice="@Model.FilterParams.MinPrice"
+                               asp-route-MaxPrice="@Model.FilterParams.MaxPrice"
+                               asp-route-SortBy="@Model.FilterParams.SortBy"
+                               asp-route-Language=""
+                               class="btn btn-sm @(string.IsNullOrEmpty(Model.FilterParams.Language) ? "btn-primary" : "btn-outline-secondary") rounded-pill py-1 px-2.5" style="font-size: 0.78rem;">
+                                All
+                            </a>
+                            <a asp-action="Index"
+                               asp-route-CategoryId="@Model.FilterParams.CategoryId"
+                               asp-route-CategorySlug="@Model.FilterParams.CategorySlug"
+                               asp-route-Search="@Model.FilterParams.Search"
+                               asp-route-BindingFormat="@Model.FilterParams.BindingFormat"
+                               asp-route-MinPrice="@Model.FilterParams.MinPrice"
+                               asp-route-MaxPrice="@Model.FilterParams.MaxPrice"
+                               asp-route-SortBy="@Model.FilterParams.SortBy"
+                               asp-route-Language="English"
+                               class="btn btn-sm @(Model.FilterParams.Language == "English" ? "btn-primary" : "btn-outline-secondary") rounded-pill py-1 px-2.5" style="font-size: 0.78rem;">
+                                English
+                            </a>
+                            <a asp-action="Index"
+                               asp-route-CategoryId="@Model.FilterParams.CategoryId"
+                               asp-route-CategorySlug="@Model.FilterParams.CategorySlug"
+                               asp-route-Search="@Model.FilterParams.Search"
+                               asp-route-BindingFormat="@Model.FilterParams.BindingFormat"
+                               asp-route-MinPrice="@Model.FilterParams.MinPrice"
+                               asp-route-MaxPrice="@Model.FilterParams.MaxPrice"
+                               asp-route-SortBy="@Model.FilterParams.SortBy"
+                               asp-route-Language="Arabic"
+                               class="btn btn-sm @(Model.FilterParams.Language == "Arabic" ? "btn-primary" : "btn-outline-secondary") rounded-pill py-1 px-2.5" style="font-size: 0.78rem;">
+                                العربية (Arabic)
+                            </a>
+                        </div>
+                        <input type="hidden" name="Language" value="@Model.FilterParams.Language" />
+                    </div>
+
+                    <!-- Binding Format Filter -->
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold text-uppercase text-muted">Binding Format</label>
+                        <select name="BindingFormat" class="form-select form-select-sm" onchange="this.form.submit()">
+                            <option value="">All Binding Styles</option>
+                            @foreach (var format in Model.AvailableFormats)
+                            {
+                                <option value="@format" selected="@(Model.FilterParams.BindingFormat == format ? "selected" : null)">@format</option>
+                            }
+                        </select>
+                    </div>
+
+                    <!-- Special Curations -->
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold text-uppercase text-muted">Curatorial Scope</label>
+                        <div class="form-check small mb-1">
+                            <input class="form-check-input" type="checkbox" name="IsSignedCopy" value="true" id="signedCheck"
+                                   checked="@(Model.FilterParams.IsSignedCopy == true ? "checked" : null)" onchange="this.form.submit()">
+                            <label class="form-check-label" for="signedCheck">
+                                <i class="bi bi-feather text-warning me-1"></i> Signed Copies Only
+                            </label>
+                        </div>
+                        <div class="form-check small">
+                            <input class="form-check-input" type="checkbox" name="IsFeatured" value="true" id="featuredCheck"
+                                   checked="@(Model.FilterParams.IsFeatured == true ? "checked" : null)" onchange="this.form.submit()">
+                            <label class="form-check-label" for="featuredCheck">
+                                <i class="bi bi-star text-warning me-1"></i> Featured Editions
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Price Range Filter -->
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold text-uppercase text-muted">Price Range (&pound;)</label>
+                        <div class="row g-2 mb-2">
+                            <div class="col-6">
+                                <input type="number" name="MinPrice" class="form-control form-control-sm" placeholder="Min"
+                                       value="@Model.FilterParams.MinPrice" min="0" step="5" />
+                            </div>
+                            <div class="col-6">
+                                <input type="number" name="MaxPrice" class="form-control form-control-sm" placeholder="Max"
+                                       value="@Model.FilterParams.MaxPrice" min="0" step="5" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <input type="hidden" name="SortBy" value="@Model.FilterParams.SortBy" />
+
+                    <button type="submit" class="btn btn-primary btn-sm w-100 py-2">
+                        Apply Filters
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Product Listing Grid -->
+        <div class="col-lg-9">
+            <!-- Catalog Header Bar -->
+            <div class="card border-0 shadow-sm p-3 bg-white mb-4" style="border-radius: var(--radius-lg);">
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+                    <div>
+                        <h4 class="mb-0 font-serif" style="font-size: 1.25rem;">
+                            @(Model.Products.TotalItems) Archival Folios Found
+                        </h4>
+                        @if (!string.IsNullOrWhiteSpace(Model.FilterParams.Search))
+                        {
+                            <span class="text-muted small">matching &ldquo;<em>@Model.FilterParams.Search</em>&rdquo;</span>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(Model.FilterParams.Language))
+                        {
+                            <span class="badge bg-secondary-subtle text-secondary border rounded-pill ms-2">@Model.FilterParams.Language</span>
+                        }
+                    </div>
+
+                    <!-- Sort Dropdown -->
+                    <div class="d-flex align-items-center gap-2">
+                        <label class="small text-muted text-nowrap fw-semibold">Order by:</label>
+                        <select class="form-select form-select-sm" style="width: auto;"
+                                onchange="location.href=this.value;">
+                            <option value="@Url.Action("Index", new { Search = Model.FilterParams.Search, CategoryId = Model.FilterParams.CategoryId, CategorySlug = Model.FilterParams.CategorySlug, Language = Model.FilterParams.Language, BindingFormat = Model.FilterParams.BindingFormat, MinPrice = Model.FilterParams.MinPrice, MaxPrice = Model.FilterParams.MaxPrice, SortBy = "featured" })"
+                                    selected="@(string.IsNullOrEmpty(Model.FilterParams.SortBy) || Model.FilterParams.SortBy == "featured" ? "selected" : null)">
+                                Curatorial Showcase
+                            </option>
+                            <option value="@Url.Action("Index", new { Search = Model.FilterParams.Search, CategoryId = Model.FilterParams.CategoryId, CategorySlug = Model.FilterParams.CategorySlug, Language = Model.FilterParams.Language, BindingFormat = Model.FilterParams.BindingFormat, MinPrice = Model.FilterParams.MinPrice, MaxPrice = Model.FilterParams.MaxPrice, SortBy = "rating" })"
+                                    selected="@(Model.FilterParams.SortBy == "rating" ? "selected" : null)">
+                                Highest Patron Rating
+                            </option>
+                            <option value="@Url.Action("Index", new { Search = Model.FilterParams.Search, CategoryId = Model.FilterParams.CategoryId, CategorySlug = Model.FilterParams.CategorySlug, Language = Model.FilterParams.Language, BindingFormat = Model.FilterParams.BindingFormat, MinPrice = Model.FilterParams.MinPrice, MaxPrice = Model.FilterParams.MaxPrice, SortBy = "price_asc" })"
+                                    selected="@(Model.FilterParams.SortBy == "price_asc" ? "selected" : null)">
+                                Price: Low to High
+                            </option>
+                            <option value="@Url.Action("Index", new { Search = Model.FilterParams.Search, CategoryId = Model.FilterParams.CategoryId, CategorySlug = Model.FilterParams.CategorySlug, Language = Model.FilterParams.Language, BindingFormat = Model.FilterParams.BindingFormat, MinPrice = Model.FilterParams.MinPrice, MaxPrice = Model.FilterParams.MaxPrice, SortBy = "price_desc" })"
+                                    selected="@(Model.FilterParams.SortBy == "price_desc" ? "selected" : null)">
+                                Price: High to Low
+                            </option>
+                            <option value="@Url.Action("Index", new { Search = Model.FilterParams.Search, CategoryId = Model.FilterParams.CategoryId, CategorySlug = Model.FilterParams.CategorySlug, Language = Model.FilterParams.Language, BindingFormat = Model.FilterParams.BindingFormat, MinPrice = Model.FilterParams.MinPrice, MaxPrice = Model.FilterParams.MaxPrice, SortBy = "title_asc" })"
+                                    selected="@(Model.FilterParams.SortBy == "title_asc" ? "selected" : null)">
+                                Title: A to Z
+                            </option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Folios Grid -->
+            @if (Model.Products.Items.Count == 0)
+            {
+                <div class="card border-0 shadow-sm p-5 text-center bg-white" style="border-radius: var(--radius-lg);">
+                    <i class="bi bi-journal-x fs-1 text-muted mb-3"></i>
+                    <h4 class="font-serif">No Folios Match Your Criteria</h4>
+                    <p class="text-muted small">Try broadening your search term, clearing binding filters, or exploring other aisles.</p>
+                    <div class="mt-2">
+                        <a asp-action="Index" class="btn btn-primary btn-sm px-4">Reset Filters</a>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-4">
+                    @foreach (var book in Model.Products.Items)
+                    {
+                        <div class="col d-flex">
+                            <div class="book-card w-100">
+                                <div class="book-cover-wrap">
+                                    @if (!string.IsNullOrEmpty(book.Badge))
+                                    {
+                                        <span class="badge-curation">@book.Badge</span>
+                                    }
+                                    @if (book.IsSignedCopy)
+                                    {
+                                        <span class="badge-signed">Signed</span>
+                                    }
+                                    <button type="button" class="btn-wishlist-toggle" data-product-id="@book.ProductId" title="Save to reading sanctum">
+                                        <i class="bi bi-heart"></i>
+                                    </button>
+                                    <a asp-controller="Catalog" asp-action="Details" asp-route-id="@book.ProductId" class="d-block text-center">
+                                        <img src="@book.ImageURL" alt="@book.ProductName" class="book-cover-img"
+                                             onerror="this.onerror=null;this.src='/images/books/default-book-cover.svg';" />
+                                    </a>
+                                </div>
+                                <div class="book-card-body">
+                                    <div class="book-genre-pill">@book.CategoryName</div>
+                                    <h5 class="book-card-title" dir="auto">
+                                        <a asp-controller="Catalog" asp-action="Details" asp-route-id="@book.ProductId">@book.ProductName</a>
+                                    </h5>
+                                    <div class="book-card-author" dir="auto">By @book.Author</div>
+                                    <div class="book-rating-box">
+                                        <span class="book-rating-stars"><i class="bi bi-star-fill text-warning"></i></span>
+                                        <span class="fw-semibold">@book.Rating.ToString("F1")</span>
+                                        <span class="text-muted small">(@book.ReviewCount)</span>
+                                        <span class="ms-auto book-binding">@book.BindingFormat</span>
+                                    </div>
+                                    <div class="book-card-footer">
+                                        <div class="book-price">&pound;@book.Price.ToString("F2")</div>
+                                        <form asp-controller="Cart" asp-action="AddToCart" method="post" class="d-inline m-0">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="productId" value="@book.ProductId" />
+                                            <input type="hidden" name="quantity" value="1" />
+                                            <button type="submit" class="btn btn-sm btn-primary btn-add-bag">
+                                                <i class="bi bi-bag-plus me-1"></i> Add to Bag
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <!-- Pagination -->
+                @if (Model.Products.TotalPages > 1)
+                {
+                    <nav class="mt-5 d-flex justify-content-center">
+                        <ul class="pagination pagination-sm">
+                            <li class="page-item @(Model.Products.HasPreviousPage ? "" : "disabled")">
+                                <a class="page-link" asp-action="Index"
+                                   asp-route-Page="@(Model.Products.PageNumber - 1)"
+                                   asp-route-Search="@Model.FilterParams.Search"
+                                   asp-route-CategoryId="@Model.FilterParams.CategoryId"
+                                   asp-route-CategorySlug="@Model.FilterParams.CategorySlug"
+                                   asp-route-Language="@Model.FilterParams.Language"
+                                   asp-route-BindingFormat="@Model.FilterParams.BindingFormat"
+                                   asp-route-MinPrice="@Model.FilterParams.MinPrice"
+                                   asp-route-MaxPrice="@Model.FilterParams.MaxPrice"
+                                   asp-route-SortBy="@Model.FilterParams.SortBy">
+                                    &larr; Prev
+                                </a>
+                            </li>
+
+                            @for (int p = 1; p <= Model.Products.TotalPages; p++)
+                            {
+                                <li class="page-item @(p == Model.Products.PageNumber ? "active" : "")">
+                                    <a class="page-link" asp-action="Index"
+                                       asp-route-Page="@p"
+                                       asp-route-Search="@Model.FilterParams.Search"
+                                       asp-route-CategoryId="@Model.FilterParams.CategoryId"
+                                       asp-route-CategorySlug="@Model.FilterParams.CategorySlug"
+                                       asp-route-Language="@Model.FilterParams.Language"
+                                       asp-route-BindingFormat="@Model.FilterParams.BindingFormat"
+                                       asp-route-MinPrice="@Model.FilterParams.MinPrice"
+                                       asp-route-MaxPrice="@Model.FilterParams.MaxPrice"
+                                       asp-route-SortBy="@Model.FilterParams.SortBy">
+                                        @p
+                                    </a>
+                                </li>
+                            }
+
+                            <li class="page-item @(Model.Products.HasNextPage ? "" : "disabled")">
+                                <a class="page-link" asp-action="Index"
+                                   asp-route-Page="@(Model.Products.PageNumber + 1)"
+                                   asp-route-Search="@Model.FilterParams.Search"
+                                   asp-route-CategoryId="@Model.FilterParams.CategoryId"
+                                   asp-route-CategorySlug="@Model.FilterParams.CategorySlug"
+                                   asp-route-Language="@Model.FilterParams.Language"
+                                   asp-route-BindingFormat="@Model.FilterParams.BindingFormat"
+                                   asp-route-MinPrice="@Model.FilterParams.MinPrice"
+                                   asp-route-MaxPrice="@Model.FilterParams.MaxPrice"
+                                   asp-route-SortBy="@Model.FilterParams.SortBy">
+                                    Next &rarr;
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+                }
+            }
+        </div>
+    </div>
+</div>

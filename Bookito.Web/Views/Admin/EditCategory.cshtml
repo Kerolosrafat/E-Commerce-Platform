@@ -1,0 +1,57 @@
+@model Bookito.Web.ViewModels.CategoryFormViewModel
+@{
+    ViewData["Title"] = $"Edit Curated Aisle #{Model.CategoryId}";
+}
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white" style="border: 1px solid var(--color-border) !important;">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <span class="badge rounded-pill px-3 py-1 mb-2 fw-semibold text-uppercase" style="background-color: var(--color-section-soft); color: var(--color-ink); border: 1px solid var(--color-border);">
+                            <i class="bi bi-collection me-1 text-primary"></i> Library Classification
+                        </span>
+                        <h2 class="book-title mb-1">Edit Aisle: @Model.CategoryName</h2>
+                        <p class="text-muted small mb-0">Modify curated aisle titles, descriptive boundaries, and iconography.</p>
+                    </div>
+                    <a asp-action="Categories" class="btn btn-outline-bookito rounded-pill px-3">&larr; Back</a>
+                </div>
+
+                <form asp-action="EditCategory" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="CategoryId" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="CategoryName" class="form-label fw-semibold"></label>
+                        <input asp-for="CategoryName" class="form-control py-2" />
+                        <span asp-validation-for="CategoryName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="IconClass" class="form-label fw-semibold"></label>
+                        <input asp-for="IconClass" class="form-control py-2" />
+                        <span class="small text-muted">Use standard Bootstrap Icons (e.g. <code>bi bi-mortarboard</code>, <code>bi bi-book</code>, <code>bi bi-compass</code>).</span>
+                        <span asp-validation-for="IconClass" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Description" class="form-label fw-semibold"></label>
+                        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-3 pt-3 border-top" style="border-color: var(--color-border) !important;">
+                        <a asp-action="Categories" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
+                        <button type="submit" class="btn btn-bookito rounded-pill px-5 fw-semibold">Commit Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

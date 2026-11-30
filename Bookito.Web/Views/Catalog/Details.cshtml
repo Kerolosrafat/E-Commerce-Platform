@@ -1,0 +1,227 @@
+@model Bookito.Web.ViewModels.ProductDetailsViewModel
+@{
+    ViewData["Title"] = $"{Model.Product.ProductName} by {Model.Product.Author}";
+}
+
+<div class="container my-4">
+    <!-- Breadcrumbs -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">The Vault</a></li>
+            <li class="breadcrumb-item"><a asp-controller="Catalog" asp-action="Index">Catalog</a></li>
+            <li class="breadcrumb-item">
+                <a asp-controller="Catalog" asp-action="Index" asp-route-CategorySlug="@Model.Product.CategorySlug" asp-route-CategoryId="@Model.Product.CategoryId">
+                    @Model.Product.CategoryName
+                </a>
+            </li>
+            <li class="breadcrumb-item active text-truncate" style="max-width: 250px;" aria-current="page" dir="auto">@Model.Product.ProductName</li>
+        </ol>
+    </nav>
+
+    <!-- Folio Showcase Box -->
+    <div class="card border-0 shadow-sm p-4 p-md-5 bg-white mb-5" style="border-radius: var(--radius-lg);">
+        <div class="row g-5 align-items-start">
+            <!-- Book Cover Art -->
+            <div class="col-lg-5 text-center">
+                <div class="p-4 rounded-4 position-relative d-flex align-items-center justify-content-center"
+                     style="background: linear-gradient(180deg, var(--color-surface-soft) 0%, var(--color-surface-alt) 100%); min-height: 440px; border: 1px solid var(--color-border);">
+                    <img src="@Model.Product.ImageURL" alt="@Model.Product.ProductName" class="img-fluid rounded"
+                         style="max-height: 400px; width: 260px; object-fit: cover; box-shadow: 0 16px 36px rgba(0, 0, 0, 0.28);"
+                         onerror="this.onerror=null;this.src='/images/books/default-book-cover.svg';" />
+
+                    @if (!string.IsNullOrEmpty(Model.Product.Badge))
+                    {
+                        <span class="badge-curation fs-6 px-3 py-1">@Model.Product.Badge</span>
+                    }
+                    @if (Model.Product.IsSignedCopy)
+                    {
+                        <span class="badge-signed fs-6 px-3 py-1">Signed Copy</span>
+                    }
+                </div>
+
+                <div class="d-flex justify-content-center gap-2 mt-3 text-muted small">
+                    <span><i class="bi bi-shield-check text-success"></i> Genuine First Print</span>
+                    <span>&bull;</span>
+                    <span><i class="bi bi-box-seam text-primary"></i> Acid-Free Archival Packing</span>
+                </div>
+            </div>
+
+            <!-- Folio Details & Actions -->
+            <div class="col-lg-7">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="book-genre-pill mb-0">@Model.Product.CategoryName</span>
+                    @if (Model.Product.InStock)
+                    {
+                        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1 ms-2">
+                            <i class="bi bi-check-circle-fill me-1"></i> In Archive (@Model.Product.Quantity copies)
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-3 py-1 ms-2">
+                            <i class="bi bi-x-circle-fill me-1"></i> Temporarily Out of Print
+                        </span>
+                    }
+                </div>
+
+                <h1 class="display-6 fw-bold mb-2 font-serif" dir="auto" style="color: var(--color-primary);">@Model.Product.ProductName</h1>
+                <div class="fs-5 text-muted mb-3" dir="auto">
+                    By <strong class="text-dark">@Model.Product.Author</strong>
+                    @if (!string.IsNullOrEmpty(Model.Product.Translator))
+                    {
+                        <span class="small">&bull; Translated by @Model.Product.Translator</span>
+                    }
+                </div>
+
+                <!-- Rating and Binding -->
+                <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+                    <div class="book-rating-box mb-0">
+                        <span class="book-rating-stars fs-5"><i class="bi bi-star-fill"></i></span>
+                        <span class="fw-bold fs-5">@Model.Product.Rating.ToString("F1")</span>
+                        <span class="text-muted">(@Model.Product.ReviewCount curatorial reviews)</span>
+                    </div>
+                    <span class="text-muted">&bull;</span>
+                    <span class="badge bg-light text-dark border px-3 py-2 fw-semibold">@Model.Product.BindingFormat</span>
+                    <span class="text-muted">&bull;</span>
+                    <span class="badge bg-secondary-subtle text-secondary border px-3 py-2 fw-semibold">@Model.Product.Language</span>
+                </div>
+
+                <!-- Price -->
+                <div class="d-flex align-items-baseline gap-3 mb-4">
+                    <span class="display-5 fw-bold font-serif" style="color: var(--color-primary);">&pound;@Model.Product.Price.ToString("F2")</span>
+                    <span class="text-muted small">Standard courier delivery &pound;4.50 • Free over &pound;40</span>
+                </div>
+
+                <!-- Editorial Pull Quote -->
+                @if (!string.IsNullOrEmpty(Model.Product.EditorialQuote))
+                {
+                    <div class="hero-quote-box my-3 p-3 rounded" dir="auto" style="background: var(--color-surface-soft);">
+                        &ldquo;@Model.Product.EditorialQuote&rdquo;
+                        <div class="text-muted small mt-1">&mdash; Chief Archivist Review</div>
+                    </div>
+                }
+
+                <!-- Synopsis -->
+                <div class="my-4">
+                    <h5 class="fw-bold font-serif mb-2">Historical Context &amp; Synopsis</h5>
+                    <p class="text-secondary leading-relaxed" dir="auto" style="font-size: 0.95rem; line-height: 1.8;">
+                        @Model.Product.Description
+                    </p>
+                </div>
+
+                <!-- Reader Quote -->
+                @if (!string.IsNullOrEmpty(Model.Product.ReaderReviewQuote))
+                {
+                    <div class="p-3 mb-4 rounded border-start border-3 border-secondary" style="background: var(--color-surface-alt);">
+                        <div class="small fw-semibold text-primary mb-1"><i class="bi bi-chat-quote-fill me-1"></i> Patron Note</div>
+                        <div class="fst-italic small text-muted" dir="auto">&ldquo;@Model.Product.ReaderReviewQuote&rdquo;</div>
+                    </div>
+                }
+
+                <!-- Purchase Controls -->
+                @if (Model.Product.InStock)
+                {
+                    <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+                        <form asp-controller="Cart" asp-action="AddToCart" method="post" class="d-flex gap-2 flex-grow-1">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="productId" value="@Model.Product.ProductId" />
+                            <div class="input-group" style="width: 120px;">
+                                <input type="number" name="quantity" class="form-control text-center fw-bold" value="1" min="1" max="@Model.Product.Quantity" />
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-lg flex-grow-1 shadow-sm">
+                                <i class="bi bi-bag-plus me-2"></i> Acquire to Bag
+                            </button>
+                        </form>
+
+                        <button type="button" class="btn btn-outline-secondary btn-lg btn-wishlist-toggle position-static @(Model.IsInWishlist ? "active" : "")"
+                                data-product-id="@Model.Product.ProductId" title="Save to reading sanctum" style="width: auto; height: auto; padding: 0.75rem 1.25rem; border-radius: var(--radius-md);">
+                            <i class="bi @(Model.IsInWishlist ? "bi-heart-fill" : "bi-heart") me-1"></i>
+                            <span>@(Model.IsInWishlist ? "Saved in Sanctum" : "Save Folio")</span>
+                        </button>
+                    </div>
+
+                    <div class="p-3 rounded small d-flex align-items-center gap-3" style="background: var(--color-surface-soft); border: 1px dashed var(--color-border);">
+                        <i class="bi bi-bookmark-star-fill text-warning fs-4"></i>
+                        <div>
+                            <strong>Complimentary Bookito Embossed Bookmark</strong> included with this acquisition. Archival courier delivery dispatched within 24 hours.
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-warning rounded-3" role="alert">
+                        <i class="bi bi-exclamation-circle-fill me-2"></i> This edition is currently archived. Inquire with our Chief Archivist for forthcoming impressions.
+                    </div>
+                }
+
+                <!-- Specifications Metadata Box -->
+                <div class="mt-4 pt-4 border-top">
+                    <h6 class="text-uppercase fw-bold text-muted small letter-spacing-1 mb-3">Folio Colophon Specifications</h6>
+                    <div class="row g-2 small text-muted">
+                        <div class="col-6 col-md-4"><strong>Publisher:</strong> @Model.Product.Publisher</div>
+                        <div class="col-6 col-md-4"><strong>Binding:</strong> @Model.Product.BindingFormat</div>
+                        <div class="col-6 col-md-4"><strong>Extent:</strong> @Model.Product.Pages pages</div>
+                        <div class="col-6 col-md-4"><strong>ISBN-13:</strong> <code class="text-dark">@Model.Product.ISBN</code></div>
+                        <div class="col-6 col-md-4"><strong>Language:</strong> @Model.Product.Language</div>
+                        <div class="col-6 col-md-4"><strong>Year:</strong> @(Model.Product.PublicationYear?.ToString() ?? "Classic")</div>
+                        <div class="col-6 col-md-4"><strong>Aisle:</strong> @Model.Product.CategoryName</div>
+                        <div class="col-6 col-md-4"><strong>Preservation:</strong> Acid-Free Archival Paper</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Related Folios: "Readers Who Devoured This Also Adored" -->
+    @if (Model.RelatedProducts.Any())
+    {
+        <div class="my-5">
+            <div class="d-flex justify-content-between align-items-end mb-4">
+                <div>
+                    <div class="text-uppercase fw-bold text-secondary small letter-spacing-2">Curatorial Affinities</div>
+                    <h3 class="mb-0 font-serif">Readers Who Devoured This Also Adored</h3>
+                </div>
+                <a asp-controller="Catalog" asp-action="Index" asp-route-CategorySlug="@Model.Product.CategorySlug" asp-route-CategoryId="@Model.Product.CategoryId" class="btn btn-link text-primary fw-semibold p-0">
+                    Explore entire aisle <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-md-4 g-4">
+                @foreach (var related in Model.RelatedProducts)
+                {
+                    <div class="col">
+                        <div class="book-card">
+                            <div class="book-cover-wrap">
+                                <button type="button" class="btn-wishlist-toggle" data-product-id="@related.ProductId">
+                                    <i class="bi bi-heart"></i>
+                                </button>
+                                <a asp-controller="Catalog" asp-action="Details" asp-route-id="@related.ProductId">
+                                    <img src="@related.ImageURL" alt="@related.ProductName" class="book-cover-img"
+                                         onerror="this.onerror=null;this.src='/images/books/default-book-cover.svg';" />
+                                </a>
+                            </div>
+                            <div class="book-card-body">
+                                <div class="book-genre-pill">@related.CategoryName</div>
+                                <h5 class="book-card-title" dir="auto">
+                                    <a asp-controller="Catalog" asp-action="Details" asp-route-id="@related.ProductId">@related.ProductName</a>
+                                </h5>
+                                <div class="book-card-author" dir="auto">@related.Author</div>
+                                <div class="book-card-footer">
+                                    <div class="book-price">&pound;@related.Price.ToString("F2")</div>
+                                    <form asp-controller="Cart" asp-action="AddToCart" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="productId" value="@related.ProductId" />
+                                        <input type="hidden" name="quantity" value="1" />
+                                        <button type="submit" class="btn btn-sm btn-primary">
+                                            <i class="bi bi-bag-plus"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>

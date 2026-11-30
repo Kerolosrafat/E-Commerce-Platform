@@ -1,0 +1,87 @@
+@model Bookito.Web.ViewModels.DeliveryStatusEditViewModel
+@{
+    ViewData["Title"] = $"Update Consignment #DSP-{Model.DeliveryId:D4}";
+}
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white" style="border: 1px solid var(--color-border) !important;">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <span class="badge rounded-pill px-3 py-1 mb-2 fw-semibold text-uppercase" style="background-color: var(--color-section-soft); color: var(--color-ink); border: 1px solid var(--color-border);">
+                            <i class="bi bi-truck me-1 text-primary"></i> Courier Consignment
+                        </span>
+                        <h2 class="book-title mb-1">Update Shipment #DSP-@Model.DeliveryId.ToString("D4")</h2>
+                        <p class="text-muted small mb-0">Record courier dispatch progress, royal waybill, and delivery sign-offs.</p>
+                    </div>
+                    <a asp-action="Index" class="btn btn-outline-bookito rounded-pill px-3">
+                        &larr; Back to Dispatch
+                    </a>
+                </div>
+
+                <!-- Snapshot Card -->
+                <div class="card border-0 rounded-3 p-3 mb-4" style="background-color: var(--color-canvas); border: 1px solid var(--color-border) !important;">
+                    <div class="row g-2 small">
+                        <div class="col-6"><span class="text-muted">Consignment ID:</span> <strong class="font-monospace">#DSP-@Model.DeliveryId.ToString("D4")</strong></div>
+                        <div class="col-6"><span class="text-muted">Order ID:</span> <strong class="font-monospace" style="color: var(--color-ink);">#BK-@Model.OrderId.ToString("D5")</strong></div>
+                        <div class="col-6"><span class="text-muted">Patron:</span> <strong>@Model.CustomerName</strong></div>
+                        <div class="col-6"><span class="text-muted">Contact Phone:</span> @Model.CustomerPhone</div>
+                        <div class="col-12 mt-2"><span class="text-muted">Destination:</span> <strong>@Model.DeliveryAddress</strong></div>
+                    </div>
+                </div>
+
+                <form asp-action="UpdateStatus" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="DeliveryId" />
+                    <input type="hidden" asp-for="OrderId" />
+                    <input type="hidden" asp-for="CustomerName" />
+                    <input type="hidden" asp-for="CustomerPhone" />
+                    <input type="hidden" asp-for="DeliveryAddress" />
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="DeliveryStatus" class="form-label fw-semibold"></label>
+                        <select asp-for="DeliveryStatus" class="form-select py-2">
+                            <option value="Pending" selected="@(Model.DeliveryStatus == "Pending")">Pending (Awaiting Courier Pickup from Edinburgh Vault)</option>
+                            <option value="Shipped" selected="@(Model.DeliveryStatus == "Shipped")">Shipped (In Royal Transit / Out for Delivery)</option>
+                            <option value="Delivered" selected="@(Model.DeliveryStatus == "Delivered")">Delivered (Successfully Handed to Patron)</option>
+                        </select>
+                        <span asp-validation-for="DeliveryStatus" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="TrackingNumber" class="form-label fw-semibold"></label>
+                        <input asp-for="TrackingNumber" class="form-control font-monospace py-2" placeholder="e.g. BK-EDI-2024-9421" />
+                        <span asp-validation-for="TrackingNumber" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="DeliveryDate" class="form-label fw-semibold"></label>
+                        <input asp-for="DeliveryDate" type="datetime-local" class="form-control py-2" />
+                        <span class="small text-muted">Automatically set to current time if marked as 'Delivered' and left blank.</span>
+                        <span asp-validation-for="DeliveryDate" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="DeliveryNotes" class="form-label fw-semibold"></label>
+                        <textarea asp-for="DeliveryNotes" class="form-control" rows="3" placeholder="Courier remarks, concierge handover, patron signature confirmation..."></textarea>
+                        <span asp-validation-for="DeliveryNotes" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-3 pt-3 border-top" style="border-color: var(--color-border) !important;">
+                        <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
+                        <button type="submit" class="btn btn-bookito rounded-pill px-5 fw-semibold">
+                            Commit Consignment Updates
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

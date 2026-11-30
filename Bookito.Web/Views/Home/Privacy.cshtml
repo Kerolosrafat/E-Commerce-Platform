@@ -1,0 +1,42 @@
+@{
+    ViewData["Title"] = "Patron Privacy & Archival Security";
+}
+
+<div class="container my-5">
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white" style="border: 1px solid var(--color-border) !important;">
+        <span class="badge rounded-pill px-3 py-1 mb-3 text-uppercase fw-semibold align-self-start" style="background-color: var(--color-section-soft); color: var(--color-ink); border: 1px solid var(--color-border);">
+            <i class="bi bi-shield-check me-1 text-primary"></i> Archival Governance
+        </span>
+        <h1 class="book-title mb-3">Patron Confidentiality & Vault Security</h1>
+        <p class="lead text-muted">
+            Bookito Edinburgh operates under strict principles of intellectual discretion, bibliographic data protection, and secure transactions.
+        </p>
+        
+        <div class="row g-4 mt-2">
+            <div class="col-md-4">
+                <div class="p-3 rounded-3 h-100" style="background-color: var(--color-canvas); border: 1px solid var(--color-border);">
+                    <h5 class="fw-bold mb-2" style="color: var(--color-ink);"><i class="bi bi-credit-card-2-front text-primary me-2"></i>Stripe PCI-DSS Vaulting</h5>
+                    <p class="small text-muted mb-0">
+                        All card transactions are processed via Stripe's encrypted infrastructure using TLS 1.3 cryptographic ciphers. Bookito servers never store or inspect raw credit card numbers.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3 rounded-3 h-100" style="background-color: var(--color-canvas); border: 1px solid var(--color-border);">
+                    <h5 class="fw-bold mb-2" style="color: var(--color-ink);"><i class="bi bi-person-lock text-primary me-2"></i>Identity & Role Security</h5>
+                    <p class="small text-muted mb-0">
+                        Patron and curator accounts are safeguarded by ASP.NET Core Identity with salted PBKDF2 hash stretching. Role-Based Access Control strictly segregates Admin, Courier, and Patron operations.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3 rounded-3 h-100" style="background-color: var(--color-canvas); border: 1px solid var(--color-border);">
+                    <h5 class="fw-bold mb-2" style="color: var(--color-ink);"><i class="bi bi-journal-text text-primary me-2"></i>Reading Discretion</h5>
+                    <p class="small text-muted mb-0">
+                        Your personal reading logs, saved wishlist folios, and annual reading goals remain private to your patron card and are never liquidated to third-party tracking conglomerates.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

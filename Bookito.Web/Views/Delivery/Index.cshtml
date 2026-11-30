@@ -1,0 +1,162 @@
+@model Bookito.Web.ViewModels.DeliveryPortalViewModel
+@{
+    ViewData["Title"] = "Edinburgh Archival Courier Portal";
+}
+
+<div class="container my-4">
+    <!-- Header -->
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center mb-4 gap-3">
+        <div>
+            <span class="badge rounded-pill px-3 py-1 mb-2 fw-semibold text-uppercase" style="background-color: var(--color-section-soft); color: var(--color-ink); border: 1px solid var(--color-border);">
+                <i class="bi bi-truck me-1 text-primary"></i> Edinburgh Logistics & Courier Service
+            </span>
+            <h2 class="book-title mb-1">Archival Dispatch & Logistics Portal</h2>
+            <p class="text-muted small mb-0">Manage consignment queues, assign royal waybill tracking codes, and record doorstep deliveries.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <span class="badge rounded-pill px-3 py-2 fs-6" style="background-color: #FEF9E7; color: #E67E22; border: 1px solid #FAD7A0;">
+                @Model.PendingCount Awaiting Pickup
+            </span>
+            <span class="badge rounded-pill px-3 py-2 fs-6" style="background-color: #E8F4FD; color: #1E6091; border: 1px solid #B5DDFC;">
+                @Model.ShippedCount In Royal Transit
+            </span>
+            <span class="badge rounded-pill px-3 py-2 fs-6" style="background-color: #EBF7EE; color: #2D6A4F; border: 1px solid #B7E4C7;">
+                @Model.DeliveredCount Delivered
+            </span>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-3" role="alert">
+            <i class="bi bi-check-circle me-1"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show rounded-3" role="alert">
+            <i class="bi bi-exclamation-triangle me-1"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Status Filter Pills -->
+    <div class="mb-4">
+        <ul class="nav nav-pills gap-2">
+            <li class="nav-item">
+                <a class="nav-link rounded-pill @(Model.CurrentFilter == "All" ? "btn-bookito text-white" : "bg-white text-dark shadow-sm border")"
+                   asp-action="Index">All Consignments (@Model.Deliveries.Count)</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link rounded-pill @(Model.CurrentFilter == "Pending" ? "active bg-warning text-dark" : "bg-white text-dark shadow-sm border")"
+                   asp-action="Index" asp-route-status="Pending">Awaiting Courier (@Model.PendingCount)</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link rounded-pill @(Model.CurrentFilter == "Shipped" ? "active bg-info text-dark" : "bg-white text-dark shadow-sm border")"
+                   asp-action="Index" asp-route-status="Shipped">In Royal Transit (@Model.ShippedCount)</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link rounded-pill @(Model.CurrentFilter == "Delivered" ? "active bg-success text-white" : "bg-white text-dark shadow-sm border")"
+                   asp-action="Index" asp-route-status="Delivered">Handed to Patron (@Model.DeliveredCount)</a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Shipments Table -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white" style="border: 1px solid var(--color-border) !important;">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="deliveriesDataTable" style="width: 100%;">
+                <thead class="small text-uppercase text-muted" style="background-color: var(--color-canvas); border-bottom: 1px solid var(--color-border);">
+                    <tr>
+                        <th>Shipment #</th>
+                        <th>Order #</th>
+                        <th>Patron</th>
+                        <th style="min-width: 220px;">Delivery Destination</th>
+                        <th>Waybill Tracking #</th>
+                        <th>Logistics Status</th>
+                        <th class="text-end" style="min-width: 180px;">Courier Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var d in Model.Deliveries)
+                    {
+                        <tr style="border-bottom: 1px solid var(--color-border);">
+                            <td class="fw-bold font-monospace" style="color: var(--color-ink);">#DSP-@d.DeliveryId.ToString("D4")</td>
+                            <td>
+                                <a asp-controller="Account" asp-action="OrderDetails" asp-route-id="@d.OrderId" class="fw-bold text-decoration-none small" style="color: var(--color-ink);">
+                                    #BK-@d.OrderId.ToString("D5")
+                                </a>
+                            </td>
+                            <td>
+                                <div class="fw-semibold small text-dark">@d.CustomerName</div>
+                                <div class="text-muted small" style="font-size: 0.75rem;"><i class="bi bi-telephone me-1"></i>@(d.CustomerPhone ?? "N/A")</div>
+                            </td>
+                            <td>
+                                <div class="small text-truncate" style="max-width: 260px;" title="@d.DeliveryAddress">
+                                    <i class="bi bi-geo-alt me-1 text-danger"></i>@d.DeliveryAddress
+                                </div>
+                            </td>
+                            <td>
+                                <span class="font-monospace small fw-bold text-primary">
+                                    @(d.TrackingNumber ?? "Pending Waybill")
+                                </span>
+                            </td>
+                            <td>
+                                @if (d.DeliveryStatus == "Pending")
+                                {
+                                    <span class="badge rounded-pill px-3 py-1" style="background-color: #FEF9E7; color: #E67E22; border: 1px solid #FAD7A0;">Awaiting Pickup</span>
+                                }
+                                else if (d.DeliveryStatus == "Shipped")
+                                {
+                                    <span class="badge rounded-pill px-3 py-1" style="background-color: #E8F4FD; color: #1E6091; border: 1px solid #B5DDFC;">In Royal Transit</span>
+                                }
+                                else if (d.DeliveryStatus == "Delivered")
+                                {
+                                    <span class="badge rounded-pill px-3 py-1" style="background-color: #EBF7EE; color: #2D6A4F; border: 1px solid #B7E4C7;">Delivered</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary rounded-pill px-3 py-1">@d.DeliveryStatus</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <div class="d-flex justify-content-end gap-2">
+                                    @if (d.DeliveryStatus == "Pending")
+                                    {
+                                        <form asp-action="QuickDispatch" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="deliveryId" value="@d.DeliveryId" />
+                                            <button type="submit" class="btn btn-sm rounded-pill px-3 fw-semibold" style="background-color: var(--color-accent-sky); color: var(--color-ink);" title="Quick Mark as In Transit">
+                                                <i class="bi bi-box-arrow-right me-1"></i> Dispatch
+                                            </button>
+                                        </form>
+                                    }
+                                    <a asp-action="UpdateStatus" asp-route-id="@d.DeliveryId" class="btn btn-outline-bookito btn-sm rounded-pill px-3">
+                                        Update Details &rarr;
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#deliveriesDataTable').DataTable({
+                responsive: true,
+                order: [[0, 'desc']],
+                pageLength: 10,
+                language: {
+                    search: "_INPUT_",
+                    searchPlaceholder: "Search shipments by order, patron, waybill..."
+                }
+            });
+        });
+    </script>
+}

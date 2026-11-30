@@ -1,0 +1,246 @@
+@model Bookito.Web.ViewModels.HomeIndexViewModel
+@{
+    ViewData["Title"] = "Archival Bookstore • Edinburgh Vault";
+}
+
+<!-- Hero Section -->
+<section class="hero-bookito">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+                <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-3" style="background: var(--color-surface-muted); border: 1px solid var(--color-border); font-size: 0.8rem; font-weight: 600; color: var(--color-primary);">
+                    <i class="bi bi-mortarboard-fill text-warning"></i> AUTUMN 2026 ARCHIVAL SELECTION
+                </div>
+                <h1 class="display-4 fw-bold mb-3" style="letter-spacing: -1px; line-height: 1.15; font-family: var(--font-heading); color: var(--color-primary);">
+                    Your Next Chapter <br /><span style="color: var(--color-secondary);">Starts Here.</span>
+                </h1>
+                <p class="lead text-muted mb-4" style="font-size: 1.15rem; max-width: 540px; color: var(--color-body) !important;">
+                    Step into an Edinburgh archive of rare clothbound classics, dark collegiate prose, Arabic masterpieces, and definitive translations. Hand-inspected and sealed for discerning patrons.
+                </p>
+
+                <div class="hero-quote-box mb-4">
+                    &ldquo;Books are a uniquely portable magic.&rdquo;
+                    <footer class="text-muted small mt-1">&mdash; Stephen King, <em>On Writing</em></footer>
+                </div>
+
+                <div class="d-flex flex-wrap gap-3">
+                    <a asp-controller="Catalog" asp-action="Index" class="btn btn-primary btn-lg px-4 shadow-sm">
+                        <i class="bi bi-compass me-2"></i> Explore The Vault
+                    </a>
+                    <a asp-controller="Catalog" asp-action="Index" asp-route-IsSignedCopy="true" class="btn btn-outline-primary btn-lg px-4">
+                        <i class="bi bi-feather me-2"></i> Signed Folios
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-5 d-flex align-items-center justify-content-center">
+                <div class="hero-master-wrap">
+                    <img src="~/images/master2.png"
+                         alt="Curated Archival Folio Collection"
+                         class="hero-master-img"
+                         width="1200"
+                         height="896"
+                         loading="eager"
+                         fetchpriority="high"
+                         asp-append-version="true" />
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Curated Aisles / Genres (8 Standardized English Categories) -->
+<section class="py-5" style="background-color: var(--color-canvas);">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <div class="text-uppercase fw-bold text-secondary small letter-spacing-2">Curated Taxonomy</div>
+                <h2 class="mb-0 font-serif">Browse by Archival Aisle</h2>
+            </div>
+            <a asp-controller="Catalog" asp-action="Index" class="btn btn-link text-primary fw-semibold p-0 text-decoration-none">
+                View all aisles <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="row g-3">
+            @foreach (var cat in Model.Categories)
+            {
+                <div class="col-6 col-md-3">
+                    <a asp-controller="Catalog" asp-action="Index" asp-route-CategorySlug="@cat.Slug" asp-route-CategoryId="@cat.CategoryId" class="aisle-chip text-decoration-none">
+                        <i class="@(string.IsNullOrEmpty(cat.IconClass) ? "bi bi-book" : cat.IconClass)"></i>
+                        <div>
+                            <div class="lh-1 text-dark fw-semibold">@cat.CategoryName</div>
+                            <small class="text-muted fw-normal" style="font-size: 0.75rem;">@cat.ProductCount folios</small>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Autumn Bestsellers & Featured Folios Showcase -->
+<section class="py-5" style="background-color: var(--color-surface-soft); border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border);">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <div class="text-uppercase fw-bold text-secondary small letter-spacing-2">The Reading Canon</div>
+                <h2 class="mb-0 font-serif">Bestsellers &amp; Featured Folios</h2>
+            </div>
+            <a asp-controller="Catalog" asp-action="Index" asp-route-SortBy="rating" class="btn btn-link text-primary fw-semibold p-0 text-decoration-none">
+                See top rated folios <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+
+        <!-- Consistent Grid with Uniform Cards and Bottom-Aligned Buttons -->
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+            @foreach (var book in Model.AutumnBestsellers.Take(8))
+            {
+                <div class="col d-flex">
+                    <div class="book-card w-100">
+                        <div class="book-cover-wrap">
+                            @if (!string.IsNullOrEmpty(book.Badge))
+                            {
+                                <span class="badge-curation">@book.Badge</span>
+                            }
+                            @if (book.IsSignedCopy)
+                            {
+                                <span class="badge-signed">Signed</span>
+                            }
+                            <button type="button" class="btn-wishlist-toggle" data-product-id="@book.ProductId" title="Save to reading list">
+                                <i class="bi bi-heart"></i>
+                            </button>
+                            <a asp-controller="Catalog" asp-action="Details" asp-route-id="@book.ProductId" class="d-block text-center">
+                                <img src="@book.ImageURL" alt="@book.ProductName" class="book-cover-img"
+                                     onerror="this.onerror=null;this.src='/images/books/default-book-cover.svg';" />
+                            </a>
+                        </div>
+                        <div class="book-card-body">
+                            <div class="book-genre-pill">@book.CategoryName</div>
+                            <h5 class="book-card-title" dir="auto">
+                                <a asp-controller="Catalog" asp-action="Details" asp-route-id="@book.ProductId">@book.ProductName</a>
+                            </h5>
+                            <div class="book-card-author" dir="auto">By @book.Author</div>
+                            <div class="book-rating-box">
+                                <span class="book-rating-stars"><i class="bi bi-star-fill text-warning"></i></span>
+                                <span class="fw-semibold">@book.Rating.ToString("F1")</span>
+                                <span class="text-muted small">(@book.ReviewCount)</span>
+                                <span class="ms-auto book-binding">@book.BindingFormat</span>
+                            </div>
+                            <div class="book-card-footer">
+                                <div class="book-price">&pound;@book.Price.ToString("F2")</div>
+                                <form asp-controller="Cart" asp-action="AddToCart" method="post" class="d-inline m-0">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="productId" value="@book.ProductId" />
+                                    <input type="hidden" name="quantity" value="1" />
+                                    <button type="submit" class="btn btn-sm btn-primary btn-add-bag">
+                                        <i class="bi bi-bag-plus me-1"></i> Add to Bag
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Dual Ink Blue Banners -->
+<section class="py-5" style="background-color: var(--color-canvas);">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="banner-ink h-100 d-flex flex-column justify-content-between p-4 p-md-5 rounded-4 shadow-sm" style="background: linear-gradient(135deg, var(--color-primary-dark) 0%, var(--color-primary) 100%);">
+                    <div>
+                        <div class="badge bg-warning text-dark px-3 py-1 rounded-pill mb-3 fw-bold">THE SANCTUARY</div>
+                        <h3 class="display-6 fw-bold mb-3 font-serif text-white">The Arabic Literary Treasury</h3>
+                        <p class="text-white-50 mb-4" style="line-height: 1.7;">
+                            &ldquo;Every book has a soul. The soul of the person who wrote it and of those who read it and lived and dreamed with it.&rdquo; Explore our curated Arabic masterpieces from Naguib Mahfouz, Radwa Ashour, Ahmed Khaled Tawfik, and Youssef Ziedan.
+                        </p>
+                    </div>
+                    <div>
+                        <a asp-controller="Catalog" asp-action="Index" asp-route-CategorySlug="arabic-literature" class="btn btn-light fw-semibold px-4 rounded-pill">
+                            Explore Arabic Literature <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="banner-archive h-100 d-flex flex-column justify-content-between p-4 p-md-5 rounded-4 shadow-sm" style="background: linear-gradient(135deg, #e8ede7 0%, #edf1ea 100%); border: 1px solid var(--color-border);">
+                    <div>
+                        <div class="badge bg-secondary text-white px-3 py-1 rounded-pill mb-3 fw-bold">COLLECTOR REPOSITORIES</div>
+                        <h3 class="display-6 fw-bold mb-3 font-serif" style="color: var(--color-primary);">Signed Folios &amp; Fine Imprints</h3>
+                        <p class="text-muted mb-4" style="line-height: 1.7;">
+                            Acquire first editions personally signed by authors. Hand-numbered archival bookplates and acid-free wrapping included with every acquisition.
+                        </p>
+                    </div>
+                    <div>
+                        <a asp-controller="Catalog" asp-action="Index" asp-route-IsSignedCopy="true" class="btn btn-outline-primary fw-semibold px-4 rounded-pill">
+                            Explore Signed Copies <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Curated Patron Recommendations -->
+<section class="py-5" style="background-color: var(--color-surface-soft); border-top: 1px solid var(--color-border);">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <div class="text-uppercase fw-bold text-secondary small letter-spacing-2">Personalized Curations</div>
+                <h2 class="mb-0 font-serif">Selected for the Curated Patron</h2>
+            </div>
+            <a asp-controller="Catalog" asp-action="Index" class="btn btn-link text-primary fw-semibold p-0 text-decoration-none">
+                Browse complete catalog <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+            @foreach (var book in Model.Recommendations.Take(4))
+            {
+                <div class="col d-flex">
+                    <div class="book-card w-100">
+                        <div class="book-cover-wrap">
+                            <span class="badge-curation">Curator's Choice</span>
+                            <button type="button" class="btn-wishlist-toggle" data-product-id="@book.ProductId" title="Save to reading list">
+                                <i class="bi bi-heart"></i>
+                            </button>
+                            <a asp-controller="Catalog" asp-action="Details" asp-route-id="@book.ProductId" class="d-block text-center">
+                                <img src="@book.ImageURL" alt="@book.ProductName" class="book-cover-img"
+                                     onerror="this.onerror=null;this.src='/images/books/default-book-cover.svg';" />
+                            </a>
+                        </div>
+                        <div class="book-card-body">
+                            <div class="book-genre-pill">@book.CategoryName</div>
+                            <h5 class="book-card-title" dir="auto">
+                                <a asp-controller="Catalog" asp-action="Details" asp-route-id="@book.ProductId">@book.ProductName</a>
+                            </h5>
+                            <div class="book-card-author" dir="auto">By @book.Author</div>
+                            <div class="book-rating-box">
+                                <span class="book-rating-stars"><i class="bi bi-star-fill text-warning"></i></span>
+                                <span class="fw-semibold">@book.Rating.ToString("F1")</span>
+                                <span class="text-muted small">(@book.ReviewCount)</span>
+                                <span class="ms-auto book-binding">@book.BindingFormat</span>
+                            </div>
+                            <div class="book-card-footer">
+                                <div class="book-price">&pound;@book.Price.ToString("F2")</div>
+                                <form asp-controller="Cart" asp-action="AddToCart" method="post" class="d-inline m-0">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="productId" value="@book.ProductId" />
+                                    <input type="hidden" name="quantity" value="1" />
+                                    <button type="submit" class="btn btn-sm btn-primary btn-add-bag">
+                                        <i class="bi bi-bag-plus me-1"></i> Add to Bag
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>

@@ -1,0 +1,82 @@
+@model Bookito.Web.ViewModels.RegisterViewModel
+@{
+    ViewData["Title"] = "Join the Bookito Guild";
+}
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card border-0 shadow-sm p-4 p-md-5 bg-white" style="border-radius: var(--radius-lg);">
+                <div class="text-center mb-4">
+                    <div class="brand-title" style="font-size: 2rem;">BOOKITO</div>
+                    <div class="small text-muted letter-spacing-2 text-uppercase mb-2">Edinburgh Archival Sanctuary</div>
+                    <h4 class="fw-bold font-serif" style="color: var(--color-primary);">Join the Patron Guild</h4>
+                    <p class="text-muted small">Establish your reading sanctum, track annual quest goals, and acquire fine folios.</p>
+                </div>
+
+                <form asp-action="Register" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="ReturnUrl" />
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3" role="alert"></div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="FName" class="form-label fw-semibold small text-muted text-uppercase"></label>
+                            <input asp-for="FName" class="form-control" placeholder="Eleanor" />
+                            <span asp-validation-for="FName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="LName" class="form-label fw-semibold small text-muted text-uppercase"></label>
+                            <input asp-for="LName" class="form-control" placeholder="Vance" />
+                            <span asp-validation-for="LName" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label fw-semibold small text-muted text-uppercase"></label>
+                        <input asp-for="Email" class="form-control" placeholder="eleanor@bookito.archive" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="PhoneNumber" class="form-label fw-semibold small text-muted text-uppercase"></label>
+                        <input asp-for="PhoneNumber" class="form-control" placeholder="+44 131 496 0192" />
+                        <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Address" class="form-label fw-semibold small text-muted text-uppercase"></label>
+                        <textarea asp-for="Address" class="form-control" rows="2" placeholder="42 Canongate, Royal Mile, Old Town, Edinburgh EH8 8BN, UK"></textarea>
+                        <span asp-validation-for="Address" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label asp-for="Password" class="form-label fw-semibold small text-muted text-uppercase"></label>
+                            <input asp-for="Password" class="form-control" placeholder="••••••••" />
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="ConfirmPassword" class="form-label fw-semibold small text-muted text-uppercase"></label>
+                            <input asp-for="ConfirmPassword" class="form-control" placeholder="••••••••" />
+                            <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg w-100 shadow-sm mb-3">
+                        Establish Patron Dossier
+                    </button>
+
+                    <div class="text-center small text-muted">
+                        Already initiated? <a asp-action="Login" asp-route-returnUrl="@Model.ReturnUrl" class="text-primary fw-semibold text-decoration-none">Sign in</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

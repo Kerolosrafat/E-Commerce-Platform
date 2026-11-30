@@ -1,0 +1,104 @@
+@model List<Bookito.BLL.DTOs.CategoryDto>
+@{
+    ViewData["Title"] = "Curated Aisles & Genres";
+}
+
+<div class="container my-4">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center mb-4 gap-3">
+        <div>
+            <span class="badge rounded-pill px-3 py-1 mb-2 fw-semibold text-uppercase" style="background-color: var(--color-section-soft); color: var(--color-ink); border: 1px solid var(--color-border);">
+                <i class="bi bi-collection me-1 text-primary"></i> Library Sections
+            </span>
+            <h2 class="book-title mb-1">Curated Aisles & Genres</h2>
+            <p class="text-muted small mb-0">Organize and manage the Edinburgh rare book catalog sections using interactive DataTables.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="CreateCategory" class="btn btn-bookito rounded-pill px-4 shadow-sm fw-semibold">
+                <i class="bi bi-folder-plus me-1"></i> New Curated Aisle
+            </a>
+            <a asp-action="Index" class="btn btn-outline-bookito rounded-pill px-3">
+                &larr; Dashboard
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-3" role="alert">
+            <i class="bi bi-check-circle me-1"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show rounded-3" role="alert">
+            <i class="bi bi-exclamation-triangle me-1"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white" style="border: 1px solid var(--color-border) !important;">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="categoriesDataTable" style="width: 100%;">
+                <thead class="small text-uppercase text-muted" style="background-color: var(--color-canvas); border-bottom: 1px solid var(--color-border);">
+                    <tr>
+                        <th style="width: 60px;">Icon</th>
+                        <th>Aisle / Genre Name</th>
+                        <th>Curatorial Scope & Description</th>
+                        <th class="text-center">Catalogued Folios</th>
+                        <th class="text-end" style="width: 140px;">Curator Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in Model)
+                    {
+                        <tr style="border-bottom: 1px solid var(--color-border);">
+                            <td>
+                                <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 42px; height: 42px; background-color: var(--color-section-soft); color: var(--color-ink); border: 1px solid var(--color-border);">
+                                    <i class="@c.IconClass fs-5"></i>
+                                </div>
+                            </td>
+                            <td class="fw-bold" style="color: var(--color-ink);">@c.CategoryName</td>
+                            <td class="small text-muted">@c.Description</td>
+                            <td class="text-center">
+                                <span class="badge rounded-pill px-3 py-1" style="background-color: var(--color-section-soft); color: var(--color-ink); border: 1px solid var(--color-border);">
+                                    @c.ProductCount volumes
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <div class="d-flex justify-content-end gap-2">
+                                    <a asp-action="EditCategory" asp-route-id="@c.CategoryId" class="btn btn-outline-bookito btn-sm rounded-circle p-2" title="Edit Aisle">
+                                        <i class="bi bi-pencil-fill"></i>
+                                    </a>
+                                    <form asp-action="DeleteCategory" asp-route-id="@c.CategoryId" method="post" class="d-inline"
+                                          onsubmit="return confirm('Delete aisle \'@c.CategoryName\'?');">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-outline-danger btn-sm rounded-circle p-2" title="Delete Aisle">
+                                            <i class="bi bi-trash-fill"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#categoriesDataTable').DataTable({
+                responsive: true,
+                order: [[1, 'asc']],
+                pageLength: 10,
+                language: {
+                    search: "_INPUT_",
+                    searchPlaceholder: "Search curated aisles..."
+                }
+            });
+        });
+    </script>
+}

@@ -1,0 +1,70 @@
+@model Bookito.Web.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Patron Sign In";
+}
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card border-0 shadow-sm p-4 p-md-5 bg-white" style="border-radius: var(--radius-lg);">
+                <div class="text-center mb-4">
+                    <div class="brand-title" style="font-size: 2rem;">BOOKITO</div>
+                    <div class="small text-muted letter-spacing-2 text-uppercase mb-2">Edinburgh Archival Sanctuary</div>
+                    <h4 class="fw-bold font-serif" style="color: var(--color-primary);">Patron Sign In</h4>
+                    <p class="text-muted small">Enter your credentials to access your reading sanctum and orders.</p>
+                </div>
+
+
+                <form asp-action="Login" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="ReturnUrl" />
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label fw-semibold small text-muted text-uppercase"></label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light text-muted"><i class="bi bi-envelope"></i></span>
+                            <input asp-for="Email" class="form-control" id="emailInput" placeholder="eleanor@bookito.archive" />
+                        </div>
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label fw-semibold small text-muted text-uppercase"></label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light text-muted"><i class="bi bi-lock"></i></span>
+                            <input asp-for="Password" class="form-control" id="passwordInput" placeholder="••••••••" />
+                        </div>
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div class="form-check">
+                            <input asp-for="RememberMe" class="form-check-input" />
+                            <label asp-for="RememberMe" class="form-check-label small text-muted"></label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg w-100 shadow-sm mb-3">
+                        Access Vault &amp; Sanctum
+                    </button>
+
+                    <div class="text-center small text-muted">
+                        New patron? <a asp-action="Register" asp-route-returnUrl="@Model.ReturnUrl" class="text-primary fw-semibold text-decoration-none">Join the Bookito Guild</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function fillCredentials(email, pass) {
+            document.getElementById('emailInput').value = email;
+            document.getElementById('passwordInput').value = pass;
+        }
+    </script>
+}

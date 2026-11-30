@@ -1,0 +1,210 @@
+@model Bookito.BLL.DTOs.OrderDto
+@{
+    ViewData["Title"] = $"Folio Dispatch #BK-{Model.OrderId:D5} Tracking";
+
+    // Stepper logic
+    int progressPercent = 10;
+    bool step1 = true;
+    bool step2 = Model.OrderStatus == "PaidProcessing" || Model.OrderStatus == "Shipped" || Model.OrderStatus == "Delivered";
+    bool step3 = Model.OrderStatus == "Shipped" || Model.OrderStatus == "Delivered";
+    bool step4 = Model.OrderStatus == "Delivered";
+
+    if (step4) progressPercent = 100;
+    else if (step3) progressPercent = 70;
+    else if (step2) progressPercent = 40;
+}
+
+<div class="container my-5">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" class="text-decoration-none" style="color: var(--color-ink);">Home</a></li>
+            <li class="breadcrumb-item"><a asp-action="Profile" class="text-decoration-none" style="color: var(--color-ink);">Patron Ledger</a></li>
+            <li class="breadcrumb-item"><a asp-action="MyOrders" class="text-decoration-none" style="color: var(--color-ink);">Dispatches</a></li>
+            <li class="breadcrumb-item active text-muted" aria-current="page">Folio #BK-@Model.OrderId.ToString("D5")</li>
+        </ol>
+    </nav>
+
+    <!-- Header Card -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white mb-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+            <div>
+                <span class="badge rounded-pill px-3 py-1 mb-2" style="background-color: var(--color-accent-sky); color: var(--color-ink); font-weight: 600;">
+                    <i class="bi bi-box-seam me-1"></i> Archival Courier Consignment
+                </span>
+                <h2 class="book-title mb-1">Folio Dispatch #BK-@Model.OrderId.ToString("D5")</h2>
+                <div class="text-muted small">Recorded in the Edinburgh ledger on @Model.OrderDate.ToString("dd MMMM yyyy, HH:mm 'UTC'")</div>
+            </div>
+
+            <div>
+                @if (Model.OrderStatus == "PaidProcessing")
+                {
+                    <span class="badge fs-6 px-4 py-2 rounded-pill" style="background-color: #E8F4FD; color: #1E6091; border: 1px solid #B5DDFC;">
+                        <i class="bi bi-clock-history me-1"></i> Paid & Under Archival Binding
+                    </span>
+                }
+                else if (Model.OrderStatus == "Shipped")
+                {
+                    <span class="badge fs-6 px-4 py-2 rounded-pill" style="background-color: #EAF7EE; color: #1E7E34; border: 1px solid #C3E6CB;">
+                        <i class="bi bi-truck me-1"></i> In Royal Transit
+                    </span>
+                }
+                else if (Model.OrderStatus == "Delivered")
+                {
+                    <span class="badge fs-6 px-4 py-2 rounded-pill" style="background-color: #EBF7EE; color: #2D6A4F; border: 1px solid #B7E4C7;">
+                        <i class="bi bi-check-circle-fill me-1"></i> Received at Patron Library
+                    </span>
+                }
+                else if (Model.OrderStatus == "Cancelled")
+                {
+                    <span class="badge bg-danger fs-6 px-4 py-2 rounded-pill">
+                        <i class="bi bi-x-circle me-1"></i> Order Cancelled
+                    </span>
+                }
+                else
+                {
+                    <span class="badge bg-secondary fs-6 px-4 py-2 rounded-pill">Awaiting Ledger Confirmation</span>
+                }
+            </div>
+        </div>
+
+        @if (Model.OrderStatus != "Cancelled")
+        {
+            <!-- Visual Timeline Stepper -->
+            <div class="order-stepper my-4">
+                <div class="stepper-progress" style="width: @(progressPercent)%;"></div>
+                
+                <div class="stepper-step @(step1 ? (step2 ? "completed" : "active") : "")">
+                    <div class="stepper-icon"><i class="bi bi-journal-check"></i></div>
+                    <div class="stepper-title">Acquisition Recorded</div>
+                </div>
+
+                <div class="stepper-step @(step2 ? (step3 ? "completed" : "active") : "")">
+                    <div class="stepper-icon"><i class="bi bi-shield-check"></i></div>
+                    <div class="stepper-title">Archival Binding & QC</div>
+                </div>
+
+                <div class="stepper-step @(step3 ? (step4 ? "completed" : "active") : "")">
+                    <div class="stepper-icon"><i class="bi bi-truck"></i></div>
+                    <div class="stepper-title">Dispatched / Courier</div>
+                </div>
+
+                <div class="stepper-step @(step4 ? "completed active" : "")">
+                    <div class="stepper-icon"><i class="bi bi-house-door-fill"></i></div>
+                    <div class="stepper-title">Library Delivery</div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-danger rounded-3" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i> This acquisition order was cancelled. Restocking fees were refunded.
+            </div>
+        }
+
+        <!-- Delivery & Payment Information Cards -->
+        <div class="row g-4 my-2">
+            <div class="col-md-6">
+                <div class="card h-100 border-0 rounded-4 p-4" style="background-color: var(--color-canvas); border: 1px solid var(--color-border) !important;">
+                    <h6 class="fw-bold mb-3" style="color: var(--color-ink);"><i class="bi bi-truck text-primary me-2"></i>Courier & Delivery Logistics</h6>
+                    <div class="small mb-1"><span class="text-muted">Consignee Patron:</span> <strong>@Model.CustomerName</strong></div>
+                    <div class="small mb-1"><span class="text-muted">Destination Address:</span> @Model.ShippingAddress</div>
+                    <div class="small mb-1"><span class="text-muted">Contact Phone:</span> @Model.CustomerPhone</div>
+                    
+                    @if (Model.Delivery != null)
+                    {
+                        <div class="mt-3 pt-3 border-top" style="border-color: var(--color-border) !important;">
+                            <div class="small mb-1">
+                                <span class="text-muted">Archival Tracking Waybill:</span> 
+                                <strong class="font-monospace text-primary">@(Model.Delivery.TrackingNumber ?? "Assigning Consignment Code...")</strong>
+                            </div>
+                            <div class="small mb-1">
+                                <span class="text-muted">Courier Status:</span>
+                                <span class="badge rounded-pill px-3 py-1" style="background-color: var(--color-section-soft); color: var(--color-ink); border: 1px solid var(--color-border);">
+                                    @Model.Delivery.DeliveryStatus
+                                </span>
+                            </div>
+                            @if (!string.IsNullOrEmpty(Model.Delivery.DeliveryNotes))
+                            {
+                                <div class="small text-muted mt-2 fst-italic">
+                                    Courier Note: "@Model.Delivery.DeliveryNotes"
+                                </div>
+                            }
+                            @if (Model.Delivery.DeliveryDate.HasValue)
+                            {
+                                <div class="small text-success fw-bold mt-2">
+                                    <i class="bi bi-calendar-check me-1"></i> Handed over on: @Model.Delivery.DeliveryDate.Value.ToString("dd MMM yyyy, HH:mm")
+                                </div>
+                            }
+                        </div>
+                    }
+
+                    <div class="mt-3 pt-2 d-flex align-items-center gap-2 small text-muted">
+                        <i class="bi bi-bookmark-star text-gold"></i>
+                        <span>Includes complimentary acid-free Bookito bookmark & archival seal.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card h-100 border-0 rounded-4 p-4" style="background-color: var(--color-canvas); border: 1px solid var(--color-border) !important;">
+                    <h6 class="fw-bold mb-3" style="color: var(--color-ink);"><i class="bi bi-credit-card-2-front text-success me-2"></i>Payment & Archival Settlement</h6>
+                    <div class="small mb-1"><span class="text-muted">Payment Channel:</span> <strong>@(Model.Payment?.Method ?? "Stripe Archival Gateway")</strong></div>
+                    <div class="small mb-1"><span class="text-muted">Stripe Ledger ID:</span> <span class="font-monospace">@(Model.Payment?.TransactionId ?? Model.StripePaymentIntentId ?? Model.StripeSessionId ?? "Confirmed")</span></div>
+                    <div class="small mb-1"><span class="text-muted">Settlement Status:</span> <span class="badge bg-success-subtle text-success">@(Model.Payment?.Status ?? "Succeeded")</span></div>
+                    @if (Model.Payment != null)
+                    {
+                        <div class="small mb-1"><span class="text-muted">Settled On:</span> @Model.Payment.PaymentDate.ToString("dd MMM yyyy, HH:mm")</div>
+                    }
+
+                    <div class="mt-3 pt-3 border-top" style="border-color: var(--color-border) !important;">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-bold text-dark">Total Acquisition:</span>
+                            <span class="fs-4 fw-bold" style="color: var(--color-ink); font-family: 'Playfair Display', serif;">
+                                £@Model.TotalPrice.ToString("N2")
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Items Table -->
+        <h5 class="book-title mt-4 mb-3">Enclosed Folios & Editions (@Model.Items.Sum(i => i.Quantity) Volumes)</h5>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="small text-uppercase text-muted" style="background-color: var(--color-canvas); border-bottom: 1px solid var(--color-border);">
+                    <tr>
+                        <th class="ps-3 py-3">Book & Edition</th>
+                        <th class="py-3 text-center">Copies</th>
+                        <th class="py-3 text-end">Price</th>
+                        <th class="py-3 text-end pe-3">Line Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr style="border-bottom: 1px solid var(--color-border);">
+                            <td class="ps-3 py-3">
+                                <div class="d-flex align-items-center">
+                                    <img src="@item.ImageURL" alt="@item.ProductName" class="rounded me-3 border shadow-xs" style="width: 50px; height: 75px; object-fit: cover;" onerror="this.onerror=null;this.src='/images/books/default-book-cover.svg';" />
+                                    <div>
+                                        <a asp-controller="Catalog" asp-action="Details" asp-route-id="@item.ProductId" class="fw-bold text-decoration-none book-card-title d-block mb-1">
+                                            @item.ProductName
+                                        </a>
+                                        <span class="small text-muted">Archival Volume</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="text-center fw-semibold">@item.Quantity</td>
+                            <td class="text-end small">£@item.UnitPrice.ToString("N2")</td>
+                            <td class="text-end pe-3 fw-bold small" style="color: var(--color-ink); font-family: 'Playfair Display', serif;">
+                                £@item.LineTotal.ToString("N2")
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

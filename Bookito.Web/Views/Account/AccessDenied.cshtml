@@ -1,0 +1,23 @@
+@{
+    ViewData["Title"] = "Archival Access Restricted";
+}
+
+<div class="container my-5">
+    <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white mx-auto" style="max-width: 580px; border: 1px solid var(--color-border) !important;">
+        <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-4" style="width: 80px; height: 80px; background-color: #FDF2E9; color: #D9534F;">
+            <i class="bi bi-shield-lock display-5"></i>
+        </div>
+        <h2 class="book-title mb-2">Restricted Archival Vault</h2>
+        <p class="text-muted mb-4">
+            You do not possess the required librarian, courier, or administrative credentials to enter this chamber. Please sign in with an authorized account or return to the main hall.
+        </p>
+        <div class="d-flex justify-content-center gap-3">
+            <a asp-controller="Home" asp-action="Index" class="btn btn-bookito rounded-pill px-4">
+                <i class="bi bi-house me-1"></i> Return to Reading Rooms
+            </a>
+            <a asp-action="Login" class="btn btn-outline-bookito rounded-pill px-4">
+                <i class="bi bi-box-arrow-in-right me-1"></i> Switch Patron Account
+            </a>
+        </div>
+    </div>
+</div>

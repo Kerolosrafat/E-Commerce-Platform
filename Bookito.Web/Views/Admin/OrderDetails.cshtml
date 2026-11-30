@@ -1,0 +1,149 @@
+@model Bookito.BLL.DTOs.OrderDto
+@{
+    ViewData["Title"] = $"Manage Archival Order #BK-{Model.OrderId:D5}";
+}
+
+<div class="container my-5">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center mb-4 gap-3">
+        <div>
+            <span class="badge rounded-pill px-3 py-1 mb-2 fw-semibold text-uppercase" style="background-color: var(--color-section-soft); color: var(--color-ink); border: 1px solid var(--color-border);">
+                <i class="bi bi-shield-lock me-1 text-primary"></i> Order Administration
+            </span>
+            <h2 class="book-title mb-1">Manage Order #BK-@Model.OrderId.ToString("D5")</h2>
+            <div class="text-muted small">Recorded in the Edinburgh master ledger on @Model.OrderDate.ToString("dd MMMM yyyy, HH:mm 'UTC'")</div>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="Orders" class="btn btn-outline-bookito rounded-pill px-3">
+                &larr; Back to Orders Ledger
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-3" role="alert">
+            <i class="bi bi-check-circle me-1"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show rounded-3" role="alert">
+            <i class="bi bi-exclamation-triangle me-1"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row g-4 mb-4">
+        <!-- Status Transition Control Card -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100" style="border: 1px solid var(--color-border) !important;">
+                <h5 class="book-title mb-3">Order State Transition</h5>
+                <div class="mb-3">
+                    <span class="text-muted small d-block mb-1">Current State:</span>
+                    <span class="badge rounded-pill px-3 py-2 fs-6" style="background-color: var(--color-section-soft); color: var(--color-ink); border: 1px solid var(--color-border);">
+                        @Model.OrderStatus
+                    </span>
+                </div>
+
+                <form asp-action="UpdateOrderStatus" method="post" class="mt-4">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="orderId" value="@Model.OrderId" />
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-uppercase text-muted">Update State Transition</label>
+                        <select name="status" class="form-select py-2">
+                            <option value="Pending" selected="@(Model.OrderStatus == "Pending")">Pending</option>
+                            <option value="PaidProcessing" selected="@(Model.OrderStatus == "PaidProcessing")">PaidProcessing (Binding & Packing)</option>
+                            <option value="Shipped" selected="@(Model.OrderStatus == "Shipped")">Shipped (In Royal Transit)</option>
+                            <option value="Delivered" selected="@(Model.OrderStatus == "Delivered")">Delivered (Received by Patron)</option>
+                            <option value="Cancelled" selected="@(Model.OrderStatus == "Cancelled")">Cancelled (Refund & Restock)</option>
+                        </select>
+                        <span class="small text-muted d-block mt-2">
+                            State changes to 'Shipped' or 'Delivered' automatically synchronize the attached archival courier delivery record.
+                        </span>
+                    </div>
+
+                    <button type="submit" class="btn btn-bookito w-100 rounded-pill py-2 fw-semibold"
+                            onclick="return confirm('Apply this status transition to Order #@Model.OrderId?');">
+                        Apply State Change
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Customer & Delivery Snapshot -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100" style="border: 1px solid var(--color-border) !important;">
+                <h5 class="book-title mb-3"><i class="bi bi-person-badge text-primary me-2"></i>Patron & Shipping</h5>
+                <div class="small mb-2"><span class="text-muted">Patron Name:</span> <strong>@Model.CustomerName</strong></div>
+                <div class="small mb-2"><span class="text-muted">Email:</span> @Model.CustomerEmail</div>
+                <div class="small mb-2"><span class="text-muted">Contact Phone:</span> @Model.CustomerPhone</div>
+                <div class="small mb-3"><span class="text-muted">Destination:</span> @Model.ShippingAddress</div>
+                
+                @if (!string.IsNullOrEmpty(Model.OrderNotes))
+                {
+                    <div class="small p-2 rounded text-muted mt-2" style="background-color: var(--color-canvas); border: 1px solid var(--color-border);">
+                        <strong>Patron Dedication / Note:</strong> "@Model.OrderNotes"
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Payment Details -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100" style="border: 1px solid var(--color-border) !important;">
+                <h5 class="book-title mb-3"><i class="bi bi-credit-card-2-front text-success me-2"></i>Stripe Settlement</h5>
+                <div class="small mb-2"><span class="text-muted">Payment Channel:</span> <strong>@(Model.Payment?.Method ?? "Stripe Online Gateway")</strong></div>
+                <div class="small mb-2"><span class="text-muted">Payment Status:</span> <span class="badge bg-success-subtle text-success">@(Model.Payment?.Status ?? "Succeeded")</span></div>
+                <div class="small mb-2 text-truncate"><span class="text-muted">Transaction ID:</span> <span class="font-monospace">@(Model.Payment?.TransactionId ?? Model.StripePaymentIntentId ?? Model.StripeSessionId ?? "Confirmed")</span></div>
+                <div class="small mb-3"><span class="text-muted">Stripe Session:</span> <span class="font-monospace text-truncate d-block small">@(Model.StripeSessionId ?? "N/A")</span></div>
+                
+                <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center" style="border-color: var(--color-border) !important;">
+                    <span class="fw-bold text-dark">Acquisition Total:</span>
+                    <span class="fs-4 fw-bold" style="color: var(--color-ink); font-family: 'Playfair Display', serif;">£@Model.TotalPrice.ToString("N2")</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Items List Table -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white" style="border: 1px solid var(--color-border) !important;">
+        <h5 class="book-title mb-3">Enclosed Folios & Line Items (@Model.Items.Count items)</h5>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="small text-uppercase text-muted" style="background-color: var(--color-canvas); border-bottom: 1px solid var(--color-border);">
+                    <tr>
+                        <th class="ps-3 py-3">Book & Edition</th>
+                        <th class="text-center py-3">Quantity</th>
+                        <th class="text-end py-3">Unit Price</th>
+                        <th class="text-end pe-3 py-3">Line Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr style="border-bottom: 1px solid var(--color-border);">
+                            <td class="ps-3 py-3">
+                                <div class="d-flex align-items-center">
+                                    <img src="@item.ImageURL" alt="@item.ProductName" class="rounded me-3 border shadow-xs" style="width: 44px; height: 66px; object-fit: cover;" onerror="this.onerror=null;this.src='/images/books/default-book-cover.svg';" />
+                                    <div>
+                                        <a asp-controller="Catalog" asp-action="Details" asp-route-id="@item.ProductId" class="fw-bold text-decoration-none book-card-title d-block mb-1">
+                                            @item.ProductName
+                                        </a>
+                                        <span class="small text-muted">Archival Volume</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="text-center fw-semibold">@item.Quantity</td>
+                            <td class="text-end small">£@item.UnitPrice.ToString("N2")</td>
+                            <td class="text-end pe-3 fw-bold small" style="color: var(--color-ink); font-family: 'Playfair Display', serif;">
+                                £@item.LineTotal.ToString("N2")
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

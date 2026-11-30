@@ -1,0 +1,120 @@
+@model List<Bookito.BLL.DTOs.OrderDto>
+@{
+    ViewData["Title"] = "Archival Orders & Dispatches";
+}
+
+<div class="container my-4">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center mb-4 gap-3">
+        <div>
+            <span class="badge rounded-pill px-3 py-1 mb-2 fw-semibold text-uppercase" style="background-color: var(--color-section-soft); color: var(--color-ink); border: 1px solid var(--color-border);">
+                <i class="bi bi-journal-bookmark me-1 text-primary"></i> Master Transaction Ledger
+            </span>
+            <h2 class="book-title mb-1">Archival Orders & Dispatches</h2>
+            <p class="text-muted small mb-0">Track and manage patron transactions, payment verification, and delivery dispatch states using DataTables.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <span class="badge rounded-pill px-4 py-2 fs-6" style="background-color: var(--color-ink); color: #fff;">
+                @Model.Count Total Orders
+            </span>
+            <a asp-action="Index" class="btn btn-outline-bookito rounded-pill px-3">
+                &larr; Dashboard
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-3" role="alert">
+            <i class="bi bi-check-circle me-1"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white" style="border: 1px solid var(--color-border) !important;">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="ordersDataTable" style="width: 100%;">
+                <thead class="small text-uppercase text-muted" style="background-color: var(--color-canvas); border-bottom: 1px solid var(--color-border);">
+                    <tr>
+                        <th>Order #</th>
+                        <th>Patron</th>
+                        <th>Date Placed</th>
+                        <th>Volumes</th>
+                        <th>Acquisition (£)</th>
+                        <th>Ledger Status</th>
+                        <th>Courier Status</th>
+                        <th class="text-end" style="width: 120px;">Curator Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var o in Model)
+                    {
+                        <tr style="border-bottom: 1px solid var(--color-border);">
+                            <td class="fw-bold font-monospace" style="color: var(--color-ink);">#BK-@o.OrderId.ToString("D5")</td>
+                            <td>
+                                <div class="fw-bold small text-dark">@o.CustomerName</div>
+                                <div class="text-muted small" style="font-size: 0.75rem;">@o.CustomerEmail</div>
+                            </td>
+                            <td class="small text-muted">@o.OrderDate.ToString("dd MMM yyyy, HH:mm")</td>
+                            <td>
+                                <span class="badge rounded-pill px-3 py-1" style="background-color: var(--color-section-soft); color: var(--color-ink); border: 1px solid var(--color-border);">
+                                    @o.Items.Sum(i => i.Quantity) volume(s)
+                                </span>
+                            </td>
+                            <td class="fw-bold" style="color: var(--color-ink); font-family: 'Playfair Display', serif;">
+                                £@o.TotalPrice.ToString("N2")
+                            </td>
+                            <td>
+                                @if (o.OrderStatus == "PaidProcessing")
+                                {
+                                    <span class="badge rounded-pill px-3 py-1" style="background-color: #E8F4FD; color: #1E6091; border: 1px solid #B5DDFC;">PaidProcessing</span>
+                                }
+                                else if (o.OrderStatus == "Shipped")
+                                {
+                                    <span class="badge rounded-pill px-3 py-1" style="background-color: #EAF7EE; color: #1E7E34; border: 1px solid #C3E6CB;">Shipped</span>
+                                }
+                                else if (o.OrderStatus == "Delivered")
+                                {
+                                    <span class="badge rounded-pill px-3 py-1" style="background-color: #EBF7EE; color: #2D6A4F; border: 1px solid #B7E4C7;">Delivered</span>
+                                }
+                                else if (o.OrderStatus == "Cancelled")
+                                {
+                                    <span class="badge bg-danger rounded-pill px-3 py-1">Cancelled</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary rounded-pill px-3 py-1">Pending</span>
+                                }
+                            </td>
+                            <td>
+                                <span class="badge rounded-pill px-3 py-1 small" style="background-color: var(--color-canvas); color: var(--color-body); border: 1px solid var(--color-border);">
+                                    @(o.Delivery?.DeliveryStatus ?? "Unassigned")
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <a asp-action="OrderDetails" asp-route-id="@o.OrderId" class="btn btn-bookito btn-sm rounded-pill px-3">
+                                    Inspect &rarr;
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#ordersDataTable').DataTable({
+                responsive: true,
+                order: [[2, 'desc']], // Most recent orders first
+                pageLength: 10,
+                language: {
+                    search: "_INPUT_",
+                    searchPlaceholder: "Search orders by ID, patron name..."
+                }
+            });
+        });
+    </script>
+}
